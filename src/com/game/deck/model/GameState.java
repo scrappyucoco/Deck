@@ -617,6 +617,9 @@ public class GameState {
         notifyStateChanged();
     }
 
+    /**
+     * Performs the socket item to joker operation.
+     */
     public void socketItemToJoker(Item item, Joker joker){
         if(joker.socketItem(item)){
             ownedItems.remove(ownedItems.indexOf(item));

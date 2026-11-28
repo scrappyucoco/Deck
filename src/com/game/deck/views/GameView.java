@@ -430,10 +430,17 @@ public class GameView extends BorderPane {
                     event.setDropCompleted(true);
                 }
                 else if (event.getGestureSource() instanceof ItemNode source) {
-                    gameState.socketItemToJoker(source.getItem(), node.getJoker());
-                    renderJokers();
-                    renderItems();
-                    event.setDropCompleted(true);
+                    try{
+                        gameState.socketItemToJoker(source.getItem(), node.getJoker());
+                    }
+                    catch(InvalidGameActionException exception){
+                        handTypeLabel.setText("Socket rejected: " + exception.getMessage());
+                    }
+                    finally{
+                        renderJokers();
+                        renderItems();
+                        event.setDropCompleted(true);
+                    }
                 } else {
                     event.setDropCompleted(false);
                 }

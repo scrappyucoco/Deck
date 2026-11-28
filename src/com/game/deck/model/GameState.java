@@ -620,9 +620,13 @@ public class GameState {
     /**
      * Performs the socket item to joker operation.
      */
-    public void socketItemToJoker(Item item, Joker joker){
+    public void socketItemToJoker(Item item, Joker joker)
+        throws InvalidGameActionException{
         if(joker.socketItem(item)){
             ownedItems.remove(ownedItems.indexOf(item));
+        }
+        else{
+            throw new InvalidGameActionException(joker.getName() + " already full");
         }
     }
 

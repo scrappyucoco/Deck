@@ -252,11 +252,11 @@ public class GameView extends BorderPane {
         itemTitle.getStyleClass().add("shop-title");
         itemShopMessageLabel.getStyleClass().add("shop-message");
 
-        VBox leftSide = new VBox(8);
+        VBox leftSide = new VBox(4);
         leftSide.getChildren().addAll(title, shopMessageLabel, shopOfferContainer,
                 tarotTitle, tarotShopMessageLabel, tarotShopOfferContainer);
 
-        VBox rightSide = new VBox(8);
+        VBox rightSide = new VBox(4);
         rightSide.getChildren().addAll(itemTitle, itemShopMessageLabel, itemShopOfferContainer);
 
         shopOfferContainer.setAlignment(Pos.CENTER);

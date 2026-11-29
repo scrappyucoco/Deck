@@ -5,9 +5,9 @@ package com.game.deck.model;
  * This source file participates in the modular Deck application.
  */
 
+import com.game.deck.equipment.Item;
 import com.game.deck.equipment.Joker;
 import com.game.deck.equipment.TarotCards;
-import com.game.deck.equipment.Item;
 import com.game.deck.exception.InvalidGameActionException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -610,6 +610,19 @@ public class GameState {
 
     public boolean sellTarotCard(TarotCards tarotCards) {
         return tarotCards != null && sellTarotCard(tarotCards, tarotCards.getSellValue());
+    }
+
+    public boolean sellItem(Item item, int sellValue) {
+        if (item == null || sellValue < 0 || !ownedItems.remove(item)) {
+            return false;
+        }
+        addCash(sellValue);
+        System.out.println("[ITEM] Sold " + item.getName() + " for $" + sellValue + ".");
+        return true;
+    }
+
+    public boolean sellItem(Item item) {
+        return item != null && sellItem(item, item.getSellValue());
     }
 
     /**

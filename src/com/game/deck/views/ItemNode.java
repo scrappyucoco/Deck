@@ -1,12 +1,12 @@
 package com.game.deck.views;
 
 import com.game.deck.equipment.Item;
-
 import java.io.File;
 import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.net.URL;
-
+import java.util.Map;
+import javafx.scene.control.Button;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -16,8 +16,13 @@ import javafx.scene.input.TransferMode;
 public class ItemNode extends ImageView{
     public static final double ITEM_SIZE = 37.5;
     private final Item item;
+    private final Button sellButton;
 
     ItemNode(Item item){
+        this(item, null, null);
+    }
+
+    ItemNode(Item item, Runnable sellAction, Map<Button, ItemNode> sellButtonsAndNode){
         this.item = item;
         
         Image image = loadImage(item.getAssetPath());
@@ -38,8 +43,37 @@ public class ItemNode extends ImageView{
         tooltip.getStyleClass().add("equipment-tooltip");
         Tooltip.install(this, tooltip);
 
+        sellButton = new Button("Sell");
+        sellButton.getStyleClass().add("btn-sell");
+        sellButton.setVisible(false);
+        sellButton.setManaged(false);
+        sellButton.setOnAction(event -> {
+            System.out.println("[UI] Sell clicked for " + item.getName());
+            if (sellAction != null) {
+                sellAction.run();
+            }
+        });
+        
+        setOnMouseClicked(event -> {
+            if(sellAction == null) return;
+            for(Button button: sellButtonsAndNode.keySet()){
+                if(button == sellButton) continue;
+                button.setVisible(false);
+                button.setManaged(false);
+                sellButtonsAndNode.get(button).setOpacity(1);
+            }
+            sellButton.setVisible(!sellButton.isVisible());
+            sellButton.setManaged(sellButton.isVisible());
+            setOpacity(sellButton.isVisible() ? 0.5 : 1);
+            System.out.println("[UI] Item selected: " + item.getName()
+                    + " | sellButtonVisible=" + sellButton.isVisible());
+        });
+
         setOnDragDetected(event -> {
             // Drag payload is the item name; GameView resolves the source node.
+            if (sellAction == null) {
+                return;
+            }
             ClipboardContent content = new ClipboardContent();
             content.putString(item.getName());
             startDragAndDrop(TransferMode.MOVE).setContent(content);
@@ -125,4 +159,5 @@ public class ItemNode extends ImageView{
     }
 
     public Item getItem(){ return item;}
+    public Button getSellButton(){ return sellButton;}
 }

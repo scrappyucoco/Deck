@@ -5,37 +5,35 @@ package com.game.deck.views;
  * This source file participates in the modular Deck application.
  */
 
+import com.game.deck.engine.BasePokerEngine;
+import com.game.deck.engine.ScoringEngine;
+import com.game.deck.equipment.Item;
 import com.game.deck.equipment.Joker;
 import com.game.deck.equipment.Shop;
 import com.game.deck.equipment.TarotCards;
-import com.game.deck.equipment.Item;
-import com.game.deck.engine.BasePokerEngine;
-import com.game.deck.engine.ScoringEngine;
 import com.game.deck.exception.InvalidGameActionException;
 import com.game.deck.model.Card;
 import com.game.deck.model.GameState;
-
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 
 /*
  * GameView is the main JavaFX View/controller surface for one run.
@@ -53,6 +51,7 @@ public class GameView extends BorderPane {
     private final Map<Joker, Button> shopBuyButtons = new LinkedHashMap<>();
     private final Map<TarotCards, Button> tarotBuyButtons = new LinkedHashMap<>();
     private final Map<Item, Button> itemBuyButtons = new LinkedHashMap<>();
+    private final StackPane itemSellButtonsContainer = new StackPane();
     private boolean firstRoundStarted;
     private boolean shopOpen = true;
     private StackPane centerLayer;
@@ -195,7 +194,7 @@ public class GameView extends BorderPane {
 
         Label itemTitle = new Label("Items");
         itemTitle.getStyleClass().add("section-title");
-        ownedItemsContainer.setAlignment(Pos.CENTER);
+        ownedItemsContainer.setAlignment(Pos.TOP_CENTER);
         configureEquipmentSlot(ownedItemsContainer, 2, 3);
 
         handContainer.setAlignment(Pos.CENTER);
@@ -207,7 +206,7 @@ public class GameView extends BorderPane {
 
         VBox jokerColumn = new VBox(8, jokerTitle, ownedJokersContainer);
         VBox tarotColumn = new VBox(8, tarotTitle, ownedTarotCardsContainer);
-        VBox itemColumn = new VBox(8, itemTitle, ownedItemsContainer);
+        VBox itemColumn = new VBox(8, itemTitle, ownedItemsContainer, itemSellButtonsContainer);
         HBox equipmentRow = new HBox(24, jokerColumn, itemColumn, tarotColumn);
         equipmentRow.getStyleClass().add("equipment-row");
         equipmentRow.setTranslateY(-35);
@@ -482,6 +481,7 @@ public class GameView extends BorderPane {
 
     private void renderItems() {
         ownedItemsContainer.getChildren().clear();
+        itemSellButtonsContainer.getChildren().clear();
         if (gameState.getOwnedItems().isEmpty()) {
             Label empty = new Label("No Items \n"
                     + gameState.getOwnedItems().size() + "/" + gameState.getMaxItems() + " slots");
@@ -490,9 +490,13 @@ public class GameView extends BorderPane {
             return;
         }
 
+        Map<Button, ItemNode> sellButtonsAndNode = new LinkedHashMap<>();
         for (Item item : gameState.getOwnedItems()) {
-            ItemNode node = new ItemNode(item);
+            ItemNode node = new ItemNode(item, ()->sellItem(item), sellButtonsAndNode);
+            Button sellButton = node.getSellButton();
+            sellButtonsAndNode.put(sellButton, node);
             ownedItemsContainer.getChildren().add(node);
+            itemSellButtonsContainer.getChildren().add(sellButton);
         }
     }
 
@@ -738,6 +742,12 @@ public class GameView extends BorderPane {
 
     private void sellTarotCard(TarotCards tarotCards) {
         if (gameState.sellTarotCard(tarotCards)) {
+            refreshUI();
+        }
+    }
+
+    private void sellItem(Item item) {
+        if (gameState.sellItem(item)) {
             refreshUI();
         }
     }

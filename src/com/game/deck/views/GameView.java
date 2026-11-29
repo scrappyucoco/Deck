@@ -49,8 +49,10 @@ public class GameView extends BorderPane {
     private final List<CardNode> activeCardNodes = new ArrayList<>();
     private final List<Joker> shopOffers = new ArrayList<>();
     private final List<TarotCards> tarotShopOffers = new ArrayList<>();
+    private final List<Item> itemShopOffers = new ArrayList<>();
     private final Map<Joker, Button> shopBuyButtons = new LinkedHashMap<>();
     private final Map<TarotCards, Button> tarotBuyButtons = new LinkedHashMap<>();
+    private final Map<Item, Button> itemBuyButtons = new LinkedHashMap<>();
     private boolean firstRoundStarted;
     private boolean shopOpen = true;
     private StackPane centerLayer;
@@ -65,13 +67,15 @@ public class GameView extends BorderPane {
     private final Label handScorePreviewLabel = new Label();
     private final Label shopMessageLabel = new Label();
     private final Label tarotShopMessageLabel = new Label();
+    private final Label itemShopMessageLabel = new Label();
     private final HBox handContainer = new HBox(10);
     private final HBox ownedJokersContainer = new HBox(15);
     private final HBox ownedTarotCardsContainer = new HBox(12);
     private final FlowPane ownedItemsContainer = new FlowPane(Orientation.HORIZONTAL, 10, 15);
     private final HBox shopOfferContainer = new HBox(12);
     private final HBox tarotShopOfferContainer = new HBox(12);
-    private final VBox shopPanel = new VBox(8);
+    private final VBox itemShopOfferContainer = new VBox(12);
+    private final HBox shopPanel = new HBox(8);
     private final Button shopButton = new Button("Shop");
     private final Button startRoundButton = new Button("Start Round");
     private final Button playButton = new Button("Play Hand");
@@ -244,12 +248,22 @@ public class GameView extends BorderPane {
         Label tarotTitle = new Label("TAROT CONSUMABLES");
         tarotTitle.getStyleClass().add("shop-title");
         tarotShopMessageLabel.getStyleClass().add("shop-message");
+        Label itemTitle = new Label("ITEMS");
+        itemTitle.getStyleClass().add("shop-title");
+        itemShopMessageLabel.getStyleClass().add("shop-message");
+
+        VBox leftSide = new VBox(8);
+        leftSide.getChildren().addAll(title, shopMessageLabel, shopOfferContainer,
+                tarotTitle, tarotShopMessageLabel, tarotShopOfferContainer);
+
+        VBox rightSide = new VBox(8);
+        rightSide.getChildren().addAll(itemTitle, itemShopMessageLabel, itemShopOfferContainer);
 
         shopOfferContainer.setAlignment(Pos.CENTER);
         tarotShopOfferContainer.setAlignment(Pos.CENTER);
+        itemShopOfferContainer.setAlignment(Pos.TOP_CENTER);
         rerollShopOffers();
-        shopPanel.getChildren().addAll(title, shopMessageLabel, shopOfferContainer,
-                tarotTitle, tarotShopMessageLabel, tarotShopOfferContainer);
+        shopPanel.getChildren().addAll(leftSide, rightSide);
     }
 
     private void buildBottomArea() {
@@ -575,12 +589,24 @@ public class GameView extends BorderPane {
                             || gameState.getCash() < offerCost
                             || gameState.getOwnedTarotCards().size() >= gameState.getMaxTarotCards());
         }
+        for (Map.Entry<Item, Button> entry : itemBuyButtons.entrySet()) {
+            Item offer = entry.getKey();
+            int offerCost = offer.getShopCost();
+            Button buyButton = entry.getValue();
+            buyButton.setText("Buy " + offer.getName() + " ($" + offerCost + ")");
+            buyButton.setDisable(
+                    !accessible
+                            || gameState.getCash() < offerCost
+                            || gameState.getOwnedItems().size() >= gameState.getMaxItems());
+        }
         shopMessageLabel.setText("Choose an offer | "
                 + gameState.getOwnedJokers().size() + "/" + gameState.getMaxJokers() + " slots used");
         tarotShopMessageLabel.setText(tarotShopOffers.isEmpty()
                 ? "No Tarot cards are registered yet."
                 : "Choose an offer | " + gameState.getOwnedTarotCards().size()
                         + "/" + gameState.getMaxTarotCards() + " slots used");
+        itemShopMessageLabel.setText("Choose an offer | "
+                + gameState.getOwnedItems().size() + "/" + gameState.getMaxItems() + " slots used");
     }
 
     private void rerollShopOffers() {
@@ -588,6 +614,8 @@ public class GameView extends BorderPane {
         shopOffers.addAll(Joker.createShopOffers(MAX_SHOP_OFFERS));
         tarotShopOffers.clear();
         tarotShopOffers.addAll(TarotCards.createShopOffers(MAX_SHOP_OFFERS));
+        itemShopOffers.clear();
+        itemShopOffers.addAll(Item.createShopOffers(MAX_SHOP_OFFERS));
         renderShopOffers();
     }
 
@@ -630,6 +658,25 @@ public class GameView extends BorderPane {
             offerCard.setAlignment(Pos.CENTER);
             tarotShopOfferContainer.getChildren().add(offerCard);
         }
+
+        itemShopOfferContainer.getChildren().clear();
+        itemBuyButtons.clear();
+        for (Item offer : itemShopOffers) {
+            Label description = new Label(offer.getDescription());
+            description.getStyleClass().add("shop-message");
+            description.setWrapText(true);
+            description.setMaxWidth(150);
+
+            Button buyButton = new Button();
+            buyButton.getStyleClass().add("btn-primary");
+            buyButton.setOnAction(event -> buyItemOffer(offer));
+            itemBuyButtons.put(offer, buyButton);
+
+            VBox offerCard = new VBox(6, new ItemNode(offer), description, buyButton);
+            offerCard.getStyleClass().add("shop-offer");
+            offerCard.setAlignment(Pos.CENTER);
+            itemShopOfferContainer.getChildren().add(offerCard);
+        }
     }
 
     private void buyShopOffer(Joker offer) {
@@ -655,6 +702,19 @@ public class GameView extends BorderPane {
         } catch (InvalidGameActionException exception) {
             System.out.println("[UI] Tarot purchase rejected: " + exception.getMessage());
             tarotShopMessageLabel.setText("Purchase rejected: " + exception.getMessage());
+        }
+    }
+
+    private void buyItemOffer(Item offer) {
+        System.out.println("[UI] Buy Item " + offer.getName() + " clicked.");
+        try {
+            if (Shop.purchaseItem(gameState, offer)) {
+                rerollShopOffers();
+                refreshUI();
+            }
+        } catch (InvalidGameActionException exception) {
+            System.out.println("[UI] Item purchase rejected: " + exception.getMessage());
+            itemShopMessageLabel.setText("Purchase rejected: " + exception.getMessage());
         }
     }
 

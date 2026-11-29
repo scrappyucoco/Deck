@@ -567,6 +567,20 @@ public class GameState {
     }
 
     /**
+     * Performs the ad\1 \2aro\1 \2ard operation.
+     */
+    public boolean addItem(Item item) {
+        if (item == null || ownedItems.size() >= MAX_ITEMS) {
+            return false;
+        }
+        ownedItems.add(item);
+        System.out.println("[ITEM] Added " + item.getName() + " to consumable slot "
+                + ownedItems.size() + "/" + MAX_ITEMS);
+        notifyStateChanged();
+        return true;
+    }
+
+    /**
      * Performs the sel\1 \2oker operation.
      */
     public boolean sellJoker(Joker joker, int sellValue) {

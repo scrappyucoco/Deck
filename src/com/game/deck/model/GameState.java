@@ -657,6 +657,12 @@ public class GameState {
         }
     }
 
+    public void unSocketItemFromJoker(Item item, Joker joker){
+        if(joker.unSocketItem(item)){
+            ownedItems.add(item);
+        }
+    }
+
     /**
      * Registers a listener invoked whenever run state mutates (cash, chips,
      * Jokers, hand, or round resources) so bound views can update in real time.

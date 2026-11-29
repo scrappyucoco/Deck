@@ -459,6 +459,12 @@ public class GameView extends BorderPane {
                 }
                 event.consume();
             });
+            node.attachUnequip(
+                (item) -> {
+                    gameState.unSocketItemFromJoker(item, joker);
+                    renderJokers();
+                    renderItems();
+            });
             ownedJokersContainer.getChildren().add(node);
         }
     }

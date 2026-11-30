@@ -12,10 +12,9 @@ import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.LinkedHashMap;
-import java.util.function.Consumer;
 import java.util.List;
 import java.util.Map;
-
+import java.util.function.Consumer;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Button;
@@ -105,8 +104,8 @@ public class JokerNode extends StackPane {
             socket.setSmooth(false);
             socketGroup.getChildren().add(socket);
             
-            Button unequip = new Button("Unequip");
-            unequip.getStyleClass().add("btn-use");
+            Button unequip = new Button();
+            unequip.getStyleClass().add("btn-unequip");
             unequip.setVisible(false);
             unequip.setManaged(false);
             buttons.getChildren().add(unequip);
@@ -239,12 +238,13 @@ public class JokerNode extends StackPane {
         List<Item> sockets = joker.getSockets();
         String text = joker.getName() + "\n" + joker.getDescription();
         int i = 0;
-        for (ImageView imageView: socketNodes.values()) {
+        for (Button button: socketNodes.keySet()) {
             Image image = loadImage(sockets.get(i).getAssetPath());
             if (image == null) {
                 image = loadImage("assets/items/ego_relic.png");
             }
-            imageView.setImage(image);
+            socketNodes.get(button).setImage(image);
+            button.setText("UNEQUIP\n" + sockets.get(i).getName());
             text += "\n\n" + sockets.get(i).getName() + "\n" + sockets.get(i).getDescription();
             i++;
         }

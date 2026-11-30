@@ -464,7 +464,8 @@
 }
 
 .btn-sell:hover,
-.btn-use:hover {
+.btn-use:hover,
+.btn-unequip:hover {
     -fx-background-color: #2563eb;
 }
 
@@ -472,6 +473,17 @@
     -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-padding: 9px 18px;
+    -fx-background-color: #1d4ed8;
+    -fx-text-fill: white;
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+}
+
+.btn-unequip {
+    -fx-text-alignment:right;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 4px 6px;
     -fx-background-color: #1d4ed8;
     -fx-text-fill: white;
     -fx-background-radius: 6px;

@@ -2,7 +2,12 @@ package com.game.deck.views;
 
 import java.util.ArrayList;
 import java.util.Objects;
+
+import javafx.animation.FadeTransition;
+import javafx.animation.ParallelTransition;
 import javafx.animation.PauseTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -51,8 +56,24 @@ public class GamePopup {
 
         PauseTransition delay = new PauseTransition(Duration.seconds(6));
         delay.setOnFinished(event -> closePopup(popup, delay));
-        popup.setOnShown(event -> delay.playFromStart());
         popup.setOnHidden(event -> delay.pause());
+        popup.setOnShown(event -> {
+            FadeTransition fade = new FadeTransition(Duration.seconds(0.25), content);
+            fade.setFromValue(0.1);
+            fade.setToValue(1);
+            
+            ScaleTransition scale = new ScaleTransition(Duration.seconds(0.25), content);
+            scale.setFromX(0);
+            scale.setToX(1);
+
+            TranslateTransition translation = new TranslateTransition(Duration.seconds(0.25), content);
+            translation.setFromX(content.getWidth()/-2);
+            translation.setToX(0);
+
+            ParallelTransition parallel = new ParallelTransition(fade, scale, translation);
+            parallel.play();
+            parallel.setOnFinished(ev->delay.playFromStart());
+        });
 
         Button closeButton = new Button("X");
         StackPane.setAlignment(closeButton, Pos.TOP_RIGHT);
@@ -96,9 +117,21 @@ public class GamePopup {
     }
 
     private void closePopup(Popup popup){
-        popups.remove(popup);
-        popup.hide();
-        updatePopups();
+        Node content = popup.getContent().get(0);
+        TranslateTransition translation = new TranslateTransition(Duration.seconds(0.25), content);
+        translation.setByX(50);
+
+        FadeTransition fade = new FadeTransition(Duration.seconds(0.25), content);
+        fade.setFromValue(1);
+        fade.setToValue(0);
+
+        ParallelTransition parallel = new ParallelTransition(fade, translation);
+        parallel.play();
+        parallel.setOnFinished(ev->{
+            popups.remove(popup);
+            popup.hide();
+            updatePopups();
+        });
     }
 
     private void updatePopups(){

@@ -67,24 +67,39 @@ public class ScoringEngine {
                 // [EXTENSION: CARD ENCHANTMENTS]
                 // Add a new Enchantment branch here using ctx.addChips/addMult/
                 // multiplyMult, then mirror it in BasePokerEngine for previews.
-                if (card.getEnchantment() == Enchantment.BONUS) {
-                    ctx.addChips(30);
-                    System.out.println("     [Enchantment] Bonus Card -> +30 Chips");
-                } else if (card.getEnchantment() == Enchantment.MULT) {
-                    ctx.addMult(4);
-                    System.out.println("     [Enchantment] Mult Card -> +4 Mult");
-                } else if (card.getEnchantment() == Enchantment.GLASS) {
-                    ctx.multiplyMult(2.0);
-                    System.out.println("     [Enchantment] Glass Card -> x2 Mult");
-                } else if (card.getEnchantment() == Enchantment.LUCKY) {
-                    if(rand.nextInt(1, 6) == 1){
-                        ctx.addMult(20);
-                        System.out.println("     [Enchantment] Lucky Card -> +20 Mult");
-                    }
-                    if(rand.nextInt(1, 16) == 1){
-                        ctx.addCash(20);
-                        System.out.println("     [Enchantment] Lucky Card -> +$20 Cash");
-                    }
+                switch(card.getEnchantment()){
+                    case BONUS:
+                        ctx.addChips(30);
+                        gameState.addNotification("BONUS CARD", "+30 CHIPS", card.getAssetPath());
+                        System.out.println("     [Enchantment] Bonus Card -> +30 Chips");
+                        break;
+
+                    case MULT:
+                        ctx.addMult(4);
+                        gameState.addNotification("MULT CARD", "+4 MULT", card.getAssetPath());
+                        System.out.println("     [Enchantment] Mult Card -> +4 Mult");
+                        break;
+
+                    case GLASS:
+                        ctx.multiplyMult(2.0);
+                        gameState.addNotification("GLASS CARD", "x2 MULT", card.getAssetPath());
+                        System.out.println("     [Enchantment] Glass Card -> x2 Mult");
+                        break;
+
+                    case LUCKY:
+                        if(rand.nextInt(1, 6) == 1){
+                            ctx.addMult(20);
+                            gameState.addNotification("LUCKY CARD", "+20 MULT", card.getAssetPath());
+                            System.out.println("     [Enchantment] Lucky Card -> +20 Mult");
+                        }
+                        if(rand.nextInt(1, 16) == 1){
+                            ctx.addCash(20);
+                            gameState.addNotification("LUCKY CARD", "+$20 CASH", card.getAssetPath());
+                            System.out.println("     [Enchantment] Lucky Card -> +$20 Cash");
+                        }
+                        break;
+
+                    default: break;
                 }
             }
         }

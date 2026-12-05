@@ -44,6 +44,7 @@ public class GameView extends BorderPane {
     private static final int MAX_SHOP_OFFERS = 3;
 
     private final GameState gameState;
+    private final GamePopup gamePopup;
     private final List<CardNode> activeCardNodes = new ArrayList<>();
     private final List<Joker> shopOffers = new ArrayList<>();
     private final List<TarotCards> tarotShopOffers = new ArrayList<>();
@@ -88,6 +89,7 @@ public class GameView extends BorderPane {
     public GameView(GameState gameState) {
         // --- VIEW INITIALIZATION ---
         this.gameState = Objects.requireNonNull(gameState, "gameState");
+        this.gamePopup = new GamePopup(this);
         getStyleClass().add("poker-table");
         setPadding(new Insets(15));
 
@@ -338,6 +340,7 @@ public class GameView extends BorderPane {
         } catch (InvalidGameActionException exception) {
             System.out.println("[UI] Play rejected: " + exception.getMessage());
             handTypeLabel.setText("Play rejected: " + exception.getMessage());
+            gamePopup.createPopup("Play rejected", exception.getMessage());
         }
     }
 
@@ -350,6 +353,7 @@ public class GameView extends BorderPane {
         } catch (InvalidGameActionException exception) {
             System.out.println("[UI] Discard rejected: " + exception.getMessage());
             handTypeLabel.setText("Discard rejected: " + exception.getMessage());
+            gamePopup.createPopup("Discard rejected", exception.getMessage());
         }
     }
 
@@ -401,6 +405,7 @@ public class GameView extends BorderPane {
         updateHandPreview();
         updateShop();
         updateRoundState();
+        checkNotification();
     }
 
     private void renderHand() {
@@ -451,6 +456,7 @@ public class GameView extends BorderPane {
                     }
                     catch(InvalidGameActionException exception){
                         handTypeLabel.setText("Socket rejected: " + exception.getMessage());
+                        gamePopup.createPopup("Socket rejected", exception.getMessage());
                     }
                     finally{
                         renderJokers();
@@ -541,6 +547,7 @@ public class GameView extends BorderPane {
         } catch (InvalidGameActionException exception) {
             System.out.println("[UI] Round start rejected: " + exception.getMessage());
             handTypeLabel.setText("Round start rejected: " + exception.getMessage());
+            gamePopup.createPopup("Round Start rejected", exception.getMessage());
             startRoundButton.setDisable(false);
             return;
         }
@@ -701,6 +708,7 @@ public class GameView extends BorderPane {
             }
         } catch (InvalidGameActionException exception) {
             System.out.println("[UI] Joker purchase rejected: " + exception.getMessage());
+            gamePopup.createPopup("Purchase rejected", exception.getMessage());
             shopMessageLabel.setText("Purchase rejected: " + exception.getMessage());
         }
     }
@@ -714,6 +722,7 @@ public class GameView extends BorderPane {
             }
         } catch (InvalidGameActionException exception) {
             System.out.println("[UI] Tarot purchase rejected: " + exception.getMessage());
+            gamePopup.createPopup("Purchase rejected", exception.getMessage());
             tarotShopMessageLabel.setText("Purchase rejected: " + exception.getMessage());
         }
     }
@@ -727,6 +736,7 @@ public class GameView extends BorderPane {
             }
         } catch (InvalidGameActionException exception) {
             System.out.println("[UI] Item purchase rejected: " + exception.getMessage());
+            gamePopup.createPopup("Purchase rejected", exception.getMessage());
             itemShopMessageLabel.setText("Purchase rejected: " + exception.getMessage());
         }
     }
@@ -739,6 +749,7 @@ public class GameView extends BorderPane {
             }
         } catch (InvalidGameActionException exception) {
             System.out.println("[UI] Tarot rejected: " + exception.getMessage());
+            gamePopup.createPopup("Tarot rejected", exception.getMessage());
             handTypeLabel.setText("Tarot rejected: " + exception.getMessage());
         }
     }
@@ -776,6 +787,20 @@ public class GameView extends BorderPane {
             } else {
                 handTypeLabel.setText("SHOP OPEN BEFORE ROUND");
             }
+        }
+    }
+
+    private void checkNotification(){
+        List<Map<String, String>> notifications = gameState.getNotifications();
+        while(!notifications.isEmpty()){
+            Map<String, String> notify = notifications.getFirst();
+            switch(notify.size()){
+                case 3 -> gamePopup.createPopup(notify.get("header"), notify.get("message"), notify.get("asset"));
+                case 2 -> gamePopup.createPopup(notify.get("header"), notify.get("message"));
+                case 1 -> gamePopup.createPopup(null, notify.get("message"));
+                default -> gamePopup.createPopup("Popup", "Something Happened!");
+            }
+            notifications.removeFirst();
         }
     }
 

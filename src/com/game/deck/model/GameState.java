@@ -12,7 +12,9 @@ import com.game.deck.exception.InvalidGameActionException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /*
  * GameState is the central Model aggregate for a run and its active round.
@@ -50,6 +52,7 @@ public class GameState {
     private boolean roundActive;
 
     private final Deck deck;
+    private final List<Map<String, String>> notifications = new ArrayList<>();
     private final List<Card> hand;
     private final List<Joker> ownedJokers;
     private final List<TarotCards> ownedTarotCards;
@@ -750,5 +753,17 @@ public class GameState {
             validCards.add(card);
         }
         return validCards;
+    }
+
+    public void addNotification(String header, String message, String asset){
+        Map<String, String> notify = new HashMap<>();
+        notify.put("header", header);
+        notify.put("message", message);
+        notify.put("asset", asset);
+        this.notifications.add(notify);
+    }
+
+    public List<Map<String, String>> getNotifications(){
+        return notifications;
     }
 }

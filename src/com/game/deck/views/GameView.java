@@ -44,7 +44,7 @@ public class GameView extends BorderPane {
     private static final int MAX_SHOP_OFFERS = 3;
 
     private final GameState gameState;
-    private final GamePopup gamePopup = new GamePopup(this);
+    private final GamePopup gamePopup;
     private final List<CardNode> activeCardNodes = new ArrayList<>();
     private final List<Joker> shopOffers = new ArrayList<>();
     private final List<TarotCards> tarotShopOffers = new ArrayList<>();
@@ -89,6 +89,7 @@ public class GameView extends BorderPane {
     public GameView(GameState gameState) {
         // --- VIEW INITIALIZATION ---
         this.gameState = Objects.requireNonNull(gameState, "gameState");
+        this.gamePopup = new GamePopup(this);
         getStyleClass().add("poker-table");
         setPadding(new Insets(15));
 
@@ -401,6 +402,7 @@ public class GameView extends BorderPane {
         updateHandPreview();
         updateShop();
         updateRoundState();
+        checkNotification();
     }
 
     private void renderHand() {
@@ -782,6 +784,20 @@ public class GameView extends BorderPane {
             } else {
                 handTypeLabel.setText("SHOP OPEN BEFORE ROUND");
             }
+        }
+    }
+
+    private void checkNotification(){
+        List<Map<String, String>> notifications = gameState.getNotifications();
+        while(!notifications.isEmpty()){
+            Map<String, String> notify = notifications.getFirst();
+            switch(notify.size()){
+                case 3 -> gamePopup.createPopup(notify.get("header"), notify.get("message"), notify.get("asset"));
+                case 2 -> gamePopup.createPopup(notify.get("header"), notify.get("message"));
+                case 1 -> gamePopup.createPopup(null, notify.get("message"));
+                default -> gamePopup.createPopup("Popup", "Something Happened!");
+            }
+            notifications.removeFirst();
         }
     }
 

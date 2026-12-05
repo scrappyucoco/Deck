@@ -50,39 +50,41 @@ public class QuantumBoxOccurrence extends Occurrence {
     public Node createView(GameState state, Runnable onComplete) {
         VBox root = new VBox(14);
         root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(24));
-        root.setPrefWidth(480);
-        root.setMinWidth(280);
-        root.setMaxWidth(560);
+        root.setPadding(new Insets(32));
+        root.setPrefWidth(760);
+        root.setMinWidth(450);
+        root.setMaxWidth(800);
+        root.setMinHeight(450);
         root.getStyleClass().add("occurrence-trial");
 
         Label header = new Label("INFINITE POTENTIAL");
         header.getStyleClass().add("occurrence-title");
-        header.setStyle("-fx-text-fill: #facc15;");
+        header.setStyle("-fx-text-fill: #ffd700; -fx-font-size: 24px; -fx-font-weight: bold;");
 
         Label story = new Label(
                 "A glowing glass cube hovers in front of you. Inside, a card rapidly flickers "
                         + "between an Ace of Spades and a 2 of Clubs.");
         story.getStyleClass().add("occurrence-prompt");
         story.setWrapText(true);
-        story.setMaxWidth(500);
+        story.setMaxWidth(700);
 
         Label plaque = new Label("\"Until observed, this box holds infinite potential.\"");
         plaque.getStyleClass().add("occurrence-description");
         plaque.setWrapText(true);
-        plaque.setMaxWidth(500);
+        plaque.setMaxWidth(700);
 
         Button openButton = createChoiceButton("Open the Box (Collapse Wave Function)");
         Button leaveButton = createChoiceButton("Leave Unobserved (Absorb Superposition)");
         Label dialogue = new Label();
         dialogue.getStyleClass().add("occurrence-result");
         dialogue.setWrapText(true);
-        dialogue.setMaxWidth(500);
+        dialogue.setMaxWidth(700);
         dialogue.setVisible(false);
         dialogue.setManaged(false);
 
         Button continueButton = new Button("Continue to Round");
         continueButton.getStyleClass().add("btn-primary");
+        configureOccurrenceButton(continueButton);
         continueButton.setVisible(false);
         continueButton.setManaged(false);
 
@@ -141,8 +143,9 @@ public class QuantumBoxOccurrence extends Occurrence {
         Button button = new Button(text);
         button.getStyleClass().add("occurrence-fragment");
         button.setWrapText(true);
-        button.setPrefWidth(340);
-        button.setMaxWidth(Double.MAX_VALUE);
+        configureOccurrenceButton(button);
+        button.setPrefWidth(500);
+        button.setMaxWidth(500);
         return button;
     }
 }

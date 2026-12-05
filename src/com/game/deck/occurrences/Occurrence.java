@@ -6,12 +6,16 @@ package com.game.deck.occurrences;
  */
 
 import com.game.deck.model.GameState;
+import javafx.animation.ScaleTransition;
+import javafx.scene.Cursor;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Supplier;
+import javafx.util.Duration;
 
 /*
  * Occurrence is the abstract contract for zero-cost pre-round events.
@@ -64,6 +68,16 @@ public abstract class Occurrence {
      * Performs the creat\1 \2iew operation.
      */
     public Node createView(GameState state, Runnable onComplete) { return null; }
+
+    protected static void configureOccurrenceButton(Button button) {
+        button.setCursor(Cursor.HAND);
+        ScaleTransition hoverAnimation = new ScaleTransition(Duration.millis(120), button);
+        button.hoverProperty().addListener((observable, wasHovered, isHovered) -> {
+            hoverAnimation.setToX(isHovered ? 1.03 : 1);
+            hoverAnimation.setToY(isHovered ? 1.03 : 1);
+            hoverAnimation.playFromStart();
+        });
+    }
 
     /**
      * Performs the creat\1 \2ando\1 \2ffers operation.

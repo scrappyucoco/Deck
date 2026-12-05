@@ -54,25 +54,28 @@ public class OverworkedGeniusOccurrence extends Occurrence {
     public Node createView(GameState state, Runnable onComplete) {
         VBox root = new VBox(14);
         root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(24));
-        root.setMaxWidth(560);
+        root.setPadding(new Insets(32));
+        root.setPrefWidth(760);
+        root.setMinWidth(450);
+        root.setMaxWidth(800);
+        root.setMinHeight(450);
         root.getStyleClass().add("occurrence-trial");
 
         Label header = new Label("THE GRANT EXPIRES SOON");
         header.getStyleClass().add("occurrence-title");
-        header.setStyle("-fx-text-fill: #facc15;");
+        header.setStyle("-fx-text-fill: #ffd700;");
 
         Label story = new Label(
                 "A sleepy jester scholar stares at a chalkboard full of impossible equations. "
                         + "\"Please, help me prove that 1 + 1 = 3 before my grant money disappears!\"");
         story.getStyleClass().add("occurrence-prompt");
         story.setWrapText(true);
-        story.setMaxWidth(500);
+        story.setMaxWidth(700);
 
         Label result = new Label();
         result.getStyleClass().add("occurrence-result");
         result.setWrapText(true);
-        result.setMaxWidth(500);
+        result.setMaxWidth(700);
         result.setVisible(false);
         result.setManaged(false);
 
@@ -80,6 +83,7 @@ public class OverworkedGeniusOccurrence extends Occurrence {
         Button chaosChoice = createChoiceButton("Agree with Broken Math");
         Button continueButton = new Button("Continue to Round");
         continueButton.getStyleClass().add("btn-primary");
+        configureOccurrenceButton(continueButton);
         continueButton.setVisible(false);
         continueButton.setManaged(false);
 
@@ -122,8 +126,9 @@ public class OverworkedGeniusOccurrence extends Occurrence {
         Button button = new Button(text);
         button.getStyleClass().add("occurrence-fragment");
         button.setWrapText(true);
-        button.setMaxWidth(500);
         button.setPrefWidth(500);
+        button.setMaxWidth(500);
+        configureOccurrenceButton(button);
         return button;
     }
 

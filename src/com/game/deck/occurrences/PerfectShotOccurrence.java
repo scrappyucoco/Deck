@@ -106,9 +106,11 @@ public class PerfectShotOccurrence extends Occurrence {
     public Node createView(GameState state, Runnable onComplete) {
         VBox root = new VBox(14);
         root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(20));
-        root.setPrefWidth(560);
-        root.setMaxWidth(560);
+        root.setPadding(new Insets(32));
+        root.setPrefWidth(760);
+        root.setMinWidth(450);
+        root.setMaxWidth(800);
+        root.setMinHeight(450);
         root.getStyleClass().add("occurrence-trial");
 
         Label promptText = createDialogueText(question.getPrompt());
@@ -118,7 +120,7 @@ public class PerfectShotOccurrence extends Occurrence {
         Label instruction = new Label("Choose one answer. A correct answer awards a Greedy Joker.");
         instruction.getStyleClass().add("occurrence-description");
         instruction.setWrapText(true);
-        instruction.setMaxWidth(500);
+        instruction.setMaxWidth(700);
         root.getChildren().add(instruction);
 
         VBox choicesBox = new VBox(8);
@@ -132,14 +134,16 @@ public class PerfectShotOccurrence extends Occurrence {
 
         Button continueButton = new Button("Continue to Round");
         continueButton.getStyleClass().add("btn-primary");
+        configureOccurrenceButton(continueButton);
         continueButton.setOnAction(event -> onComplete.run());
 
         for (String choice : choices) {
             Button choiceButton = new Button(choice);
             choiceButton.getStyleClass().add("occurrence-fragment");
             choiceButton.setWrapText(true);
-            choiceButton.setMaxWidth(500);
             choiceButton.setPrefWidth(500);
+            choiceButton.setMaxWidth(500);
+            configureOccurrenceButton(choiceButton);
             choiceButtons.add(choiceButton);
 
             choiceButton.setOnAction(event -> {
@@ -173,7 +177,7 @@ public class PerfectShotOccurrence extends Occurrence {
     private VBox createDialogueBox(String speakerText, Label dialogueText) {
         VBox box = new VBox(4);
         box.setPadding(new Insets(14, 18, 14, 18));
-        box.setMaxWidth(500);
+        box.setMaxWidth(720);
         box.getStyleClass().add("occurrence-dialogue");
 
         Label speaker = new Label(speakerText);
@@ -187,7 +191,7 @@ public class PerfectShotOccurrence extends Occurrence {
         Label dialogue = new Label(text);
         dialogue.getStyleClass().add("occurrence-dialogue-text");
         dialogue.setWrapText(true);
-        dialogue.setMaxWidth(460);
+        dialogue.setMaxWidth(680);
         return dialogue;
     }
 

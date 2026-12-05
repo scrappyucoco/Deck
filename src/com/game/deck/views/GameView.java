@@ -25,6 +25,7 @@ import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.TransferMode;
@@ -183,7 +184,7 @@ public class GameView extends BorderPane {
     }
 
     private void buildCenterArea() {
-        // --- CENTER PLAY AREA ---
+        // --- CENTER EQUIPMENT ROW ---
         Label jokerTitle = new Label("Jokers");
         jokerTitle.getStyleClass().add("section-title");
         ownedJokersContainer.setAlignment(Pos.CENTER);
@@ -196,8 +197,35 @@ public class GameView extends BorderPane {
 
         Label itemTitle = new Label("Items");
         itemTitle.getStyleClass().add("section-title");
-        ownedItemsContainer.setAlignment(Pos.TOP_CENTER);
+        itemTitle.setMaxWidth(Double.MAX_VALUE);
+        itemTitle.setAlignment(Pos.CENTER);
+        ownedItemsContainer.setAlignment(Pos.CENTER);
+        ownedItemsContainer.setMaxWidth(Double.MAX_VALUE);
         configureEquipmentSlot(ownedItemsContainer, 2, 3);
+
+        VBox itemSection = new VBox(8, itemTitle, ownedItemsContainer, itemSellButtonsContainer);
+        VBox.setMargin(itemSection, new Insets(250, 0, 0, 0));
+        itemSection.setMaxWidth(Double.MAX_VALUE);
+        VBox inventoryPanel = new VBox(10, itemSection);
+        inventoryPanel.setPadding(new Insets(12));
+        inventoryPanel.setMinWidth(0);
+        inventoryPanel.setMaxWidth(Double.MAX_VALUE);
+        inventoryPanel.setPrefWidth(224);
+        ScrollPane inventoryScrollPane = new ScrollPane(inventoryPanel);
+        inventoryScrollPane.setFitToWidth(true);
+        inventoryScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        inventoryScrollPane.setMinWidth(210);
+        inventoryScrollPane.setPrefWidth(224);
+        inventoryScrollPane.setMaxWidth(224);
+        inventoryScrollPane.getStyleClass().add("inventory-scroll-pane");
+        setRight(inventoryScrollPane);
+
+        // --- CENTER PLAY AREA ---
+        VBox jokerColumn = new VBox(8, jokerTitle, ownedJokersContainer);
+        VBox tarotColumn = new VBox(8, tarotTitle, ownedTarotCardsContainer);
+        HBox equipmentRow = new HBox(24, jokerColumn, tarotColumn);
+        equipmentRow.getStyleClass().add("equipment-row");
+        equipmentRow.setTranslateY(-35);
 
         handContainer.setAlignment(Pos.CENTER);
         handContainer.setSpacing(-15);
@@ -206,19 +234,25 @@ public class GameView extends BorderPane {
         shopPanel.getStyleClass().add("shop-panel");
         buildShopPanel();
 
-        VBox jokerColumn = new VBox(8, jokerTitle, ownedJokersContainer);
-        VBox tarotColumn = new VBox(8, tarotTitle, ownedTarotCardsContainer);
-        VBox itemColumn = new VBox(8, itemTitle, ownedItemsContainer, itemSellButtonsContainer);
-        HBox equipmentRow = new HBox(24, jokerColumn, itemColumn, tarotColumn);
-        equipmentRow.getStyleClass().add("equipment-row");
-        equipmentRow.setTranslateY(-35);
         VBox playArea = new VBox(30, equipmentRow, handContainer);
         playArea.setAlignment(Pos.CENTER);
-
         centerLayer = new StackPane(playArea, shopPanel);
         centerLayer.setAlignment(Pos.CENTER);
         shopPanel.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         setCenter(centerLayer);
+    }
+
+    private void configureEquipmentSlot(FlowPane slot, int columns, int rows,
+            double itemWidth, double itemHeight, double hgap, double vgap) {
+        double width = columns * itemWidth + (columns - 1) * hgap + 12;
+        double height = rows * itemHeight + (rows - 1) * vgap + 12;
+        slot.setMinSize(0, height);
+        slot.setPrefSize(width, height);
+        slot.setMaxSize(Double.MAX_VALUE, height);
+        slot.setHgap(hgap);
+        slot.setVgap(vgap);
+        slot.setAlignment(Pos.CENTER);
+        slot.getStyleClass().add("equipment-slot");
     }
 
     private void configureEquipmentSlot(HBox slot, int capacity) {
@@ -234,9 +268,9 @@ public class GameView extends BorderPane {
     private void configureEquipmentSlot(FlowPane slot, int hCapacity, int vCapacity) {
         double width = hCapacity * ItemNode.ITEM_SIZE + (hCapacity - 1) * 10 + 25;
         double height = vCapacity * ItemNode.ITEM_SIZE + (vCapacity - 1) * 15 + 25;
-        slot.setMinSize(width, height);
+        slot.setMinSize(0, height);
         slot.setPrefSize(width, height);
-        slot.setMaxSize(width, height);
+        slot.setMaxSize(Double.MAX_VALUE, height);
         slot.setAlignment(Pos.CENTER);
         slot.getStyleClass().add("equipment-slot");
     }
@@ -339,7 +373,6 @@ public class GameView extends BorderPane {
             refreshUI();
         } catch (InvalidGameActionException exception) {
             System.out.println("[UI] Play rejected: " + exception.getMessage());
-            handTypeLabel.setText("Play rejected: " + exception.getMessage());
             gamePopup.createPopup("Play rejected", exception.getMessage());
         }
     }
@@ -352,7 +385,6 @@ public class GameView extends BorderPane {
             refreshUI();
         } catch (InvalidGameActionException exception) {
             System.out.println("[UI] Discard rejected: " + exception.getMessage());
-            handTypeLabel.setText("Discard rejected: " + exception.getMessage());
             gamePopup.createPopup("Discard rejected", exception.getMessage());
         }
     }
@@ -455,7 +487,6 @@ public class GameView extends BorderPane {
                         gameState.socketItemToJoker(source.getItem(), node.getJoker());
                     }
                     catch(InvalidGameActionException exception){
-                        handTypeLabel.setText("Socket rejected: " + exception.getMessage());
                         gamePopup.createPopup("Socket rejected", exception.getMessage());
                     }
                     finally{
@@ -546,7 +577,6 @@ public class GameView extends BorderPane {
             }
         } catch (InvalidGameActionException exception) {
             System.out.println("[UI] Round start rejected: " + exception.getMessage());
-            handTypeLabel.setText("Round start rejected: " + exception.getMessage());
             gamePopup.createPopup("Round Start rejected", exception.getMessage());
             startRoundButton.setDisable(false);
             return;
@@ -709,7 +739,6 @@ public class GameView extends BorderPane {
         } catch (InvalidGameActionException exception) {
             System.out.println("[UI] Joker purchase rejected: " + exception.getMessage());
             gamePopup.createPopup("Purchase rejected", exception.getMessage());
-            shopMessageLabel.setText("Purchase rejected: " + exception.getMessage());
         }
     }
 
@@ -723,7 +752,6 @@ public class GameView extends BorderPane {
         } catch (InvalidGameActionException exception) {
             System.out.println("[UI] Tarot purchase rejected: " + exception.getMessage());
             gamePopup.createPopup("Purchase rejected", exception.getMessage());
-            tarotShopMessageLabel.setText("Purchase rejected: " + exception.getMessage());
         }
     }
 
@@ -737,7 +765,6 @@ public class GameView extends BorderPane {
         } catch (InvalidGameActionException exception) {
             System.out.println("[UI] Item purchase rejected: " + exception.getMessage());
             gamePopup.createPopup("Purchase rejected", exception.getMessage());
-            itemShopMessageLabel.setText("Purchase rejected: " + exception.getMessage());
         }
     }
 
@@ -750,7 +777,6 @@ public class GameView extends BorderPane {
         } catch (InvalidGameActionException exception) {
             System.out.println("[UI] Tarot rejected: " + exception.getMessage());
             gamePopup.createPopup("Tarot rejected", exception.getMessage());
-            handTypeLabel.setText("Tarot rejected: " + exception.getMessage());
         }
     }
 

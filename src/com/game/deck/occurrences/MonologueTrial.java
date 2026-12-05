@@ -9,11 +9,9 @@ import com.game.deck.equipment.Joker;
 import com.game.deck.model.GameState;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -68,7 +66,7 @@ public class MonologueTrial extends Occurrence {
                     + " -fx-border-width: 1px;"
                     + " -fx-border-radius: 10px;";
     private static final String HEADER_STYLE =
-            "-fx-text-fill: #ffd700; -fx-font-size: 20px; -fx-font-weight: bold;";
+            "-fx-text-fill: #ffd700; -fx-font-size: 24px; -fx-font-weight: bold;";
     private static final String SUBHEADER_STYLE =
             "-fx-text-fill: #ffd700; -fx-font-size: 13px; -fx-font-weight: bold;";
     private static final String MONOLOGUE_TEXT_STYLE =
@@ -147,9 +145,11 @@ public class MonologueTrial extends Occurrence {
 
         VBox root = new VBox(16);
         root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(24));
-        root.setPrefWidth(560);
-        root.setMaxWidth(560);
+        root.setPadding(new Insets(32));
+        root.setPrefWidth(760);
+        root.setMinWidth(450);
+        root.setMaxWidth(800);
+        root.setMinHeight(450);
         root.getStyleClass().add("monologue-trial-root");
         root.setStyle(ROOT_STYLE);
 
@@ -165,24 +165,25 @@ public class MonologueTrial extends Occurrence {
         monologueLabel.getStyleClass().add("monologue-trial-text");
         monologueLabel.setStyle(MONOLOGUE_TEXT_STYLE);
         monologueLabel.setWrapText(true);
-        monologueLabel.setMaxWidth(480);
-        monologueLabel.setPrefWidth(480);
+        monologueLabel.setMaxWidth(700);
+        monologueLabel.setPrefWidth(700);
 
         Label effectLabel = new Label();
         effectLabel.setWrapText(true);
-        effectLabel.setMaxWidth(480);
+        effectLabel.setMaxWidth(700);
         effectLabel.setVisible(false);
         effectLabel.setManaged(false);
 
         VBox dialogueBox = new VBox(10, monologueLabel, effectLabel);
         dialogueBox.setAlignment(Pos.CENTER_LEFT);
-        dialogueBox.setPadding(new Insets(16, 20, 16, 20));
-        dialogueBox.setMaxWidth(512);
+        dialogueBox.setPadding(new Insets(24, 28, 24, 28));
+        dialogueBox.setPrefWidth(720);
+        dialogueBox.setMaxWidth(720);
         dialogueBox.getStyleClass().add("monologue-dialogue-box");
         dialogueBox.setStyle(DIALOGUE_BOX_STYLE);
         VBox.setVgrow(dialogueBox, Priority.NEVER);
 
-        HBox actionsBox = new HBox(12);
+        VBox actionsBox = new VBox(10);
         actionsBox.setAlignment(Pos.CENTER);
 
         root.getChildren().addAll(titleLabel, phaseLabel, dialogueBox, actionsBox);
@@ -197,7 +198,7 @@ public class MonologueTrial extends Occurrence {
             Label phaseLabel,
             Label monologueLabel,
             Label effectLabel,
-            HBox actionsBox,
+            VBox actionsBox,
             Runnable onComplete
     ) {
         currentPhase = Phase.PHASE_1_TEMPTATION;
@@ -237,7 +238,7 @@ public class MonologueTrial extends Occurrence {
             Label phaseLabel,
             Label monologueLabel,
             Label effectLabel,
-            HBox actionsBox,
+            VBox actionsBox,
             Runnable onComplete
     ) {
         state.deductBaseChips(10);
@@ -259,7 +260,7 @@ public class MonologueTrial extends Occurrence {
             Label phaseLabel,
             Label monologueLabel,
             Label effectLabel,
-            HBox actionsBox,
+            VBox actionsBox,
             Runnable onComplete
     ) {
         currentPhase = Phase.PHASE_2B_SECOND_TEMPTATION;
@@ -299,7 +300,7 @@ public class MonologueTrial extends Occurrence {
             Label phaseLabel,
             Label monologueLabel,
             Label effectLabel,
-            HBox actionsBox,
+            VBox actionsBox,
             Runnable onComplete
     ) {
         state.addCash(10);
@@ -333,7 +334,7 @@ public class MonologueTrial extends Occurrence {
             Label phaseLabel,
             Label monologueLabel,
             Label effectLabel,
-            HBox actionsBox,
+            VBox actionsBox,
             Runnable onComplete
     ) {
         currentPhase = Phase.PHASE_3_BUST;
@@ -346,7 +347,7 @@ public class MonologueTrial extends Occurrence {
         showCloseButton(root, actionsBox, onComplete);
     }
 
-    private void showCloseButton(VBox root, HBox actionsBox, Runnable onComplete) {
+    private void showCloseButton(VBox root, VBox actionsBox, Runnable onComplete) {
         Button closeButton = createStyledButton("Close Trial");
         closeButton.setOnAction(event -> {
             if (onComplete != null) {
@@ -362,8 +363,10 @@ public class MonologueTrial extends Occurrence {
         Button button = new Button(text);
         button.getStyleClass().add("monologue-choice-btn");
         button.setStyle(BUTTON_BASE_STYLE);
-        button.setCursor(Cursor.HAND);
+        configureOccurrenceButton(button);
         button.setWrapText(true);
+        button.setPrefWidth(500);
+        button.setMaxWidth(500);
         button.hoverProperty().addListener((obs, wasHovered, isHovered) ->
                 button.setStyle(isHovered ? BUTTON_HOVER_STYLE : BUTTON_BASE_STYLE));
         return button;

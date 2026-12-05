@@ -54,31 +54,33 @@ public class AbsurdistToyBoxOccurrence extends Occurrence {
     public Node createView(GameState state, Runnable onComplete) {
         VBox root = new VBox(14);
         root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(24));
-        root.setPrefWidth(480);
-        root.setMinWidth(280);
-        root.setMaxWidth(560);
+        root.setPadding(new Insets(32));
+        root.setPrefWidth(760);
+        root.setMinWidth(450);
+        root.setMaxWidth(800);
+        root.setMinHeight(450);
         root.getStyleClass().add("occurrence-trial");
 
         Label header = new Label("A SURPRISE IN THE TOY BOX");
         header.getStyleClass().add("occurrence-title");
-        header.setStyle("-fx-text-fill: #facc15;");
+        header.setStyle("-fx-text-fill: #ffd700;");
 
         Label description = new Label(
                 "A brightly painted mechanical jester toy box drops onto the table, grinning wide.");
         description.getStyleClass().add("occurrence-prompt");
         description.setWrapText(true);
-        description.setMaxWidth(500);
+        description.setMaxWidth(700);
 
         Label dialogue = new Label("\"Pat my head gently or smack me hard for a surprise!\"");
         dialogue.getStyleClass().add("occurrence-description");
         dialogue.setWrapText(true);
-        dialogue.setMaxWidth(500);
+        dialogue.setMaxWidth(700);
 
         Button gentleButton = createChoiceButton("Pat Gently");
         Button smackButton = createChoiceButton("Smack Hard!");
         Button continueButton = new Button("Continue to Round");
         continueButton.getStyleClass().add("btn-primary");
+        configureOccurrenceButton(continueButton);
         continueButton.setVisible(false);
         continueButton.setManaged(false);
 
@@ -120,8 +122,9 @@ public class AbsurdistToyBoxOccurrence extends Occurrence {
         Button button = new Button(text);
         button.getStyleClass().add("occurrence-fragment");
         button.setWrapText(true);
-        button.setPrefWidth(340);
-        button.setMaxWidth(Double.MAX_VALUE);
+        configureOccurrenceButton(button);
+        button.setPrefWidth(500);
+        button.setMaxWidth(500);
         return button;
     }
 

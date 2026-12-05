@@ -5,9 +5,9 @@ package com.game.deck.engine;
  * This source file participates in the modular Deck application.
  */
 
-import com.game.deck.model.*;
-import com.game.deck.equipment.Joker;
 import com.game.deck.equipment.FourFingers;
+import com.game.deck.equipment.Joker;
+import com.game.deck.model.*;
 import java.util.*;
 
 /*

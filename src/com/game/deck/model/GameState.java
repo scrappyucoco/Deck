@@ -5,10 +5,10 @@ package com.game.deck.model;
  * This source file participates in the modular Deck application.
  */
 
+import com.game.deck.equipment.Item;
 import com.game.deck.equipment.Joker;
 import com.game.deck.equipment.TarotCards;
 import com.game.deck.exception.InvalidGameActionException;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -52,9 +52,11 @@ public class GameState {
     private final List<Card> hand;
     private final List<Joker> ownedJokers;
     private final List<TarotCards> ownedTarotCards;
+    private final List<Item> ownedItems;
     private final List<Runnable> stateChangeListeners = new ArrayList<>();
     private static final int MAX_JOKERS = 3;
     private static final int MAX_TAROT_CARDS = 2;
+    private static final int MAX_ITEMS = 6;
 
     /**
      * Performs the game state operation.
@@ -65,6 +67,7 @@ public class GameState {
         this.hand = new ArrayList<>();
         this.ownedJokers = new ArrayList<>();
         this.ownedTarotCards = new ArrayList<>();
+        this.ownedItems = new ArrayList<>();
         this.maxHandSize = 8;
         startNewRun();
     }
@@ -83,6 +86,7 @@ public class GameState {
         this.hand.clear();
         this.ownedJokers.clear();
         this.ownedTarotCards.clear();
+        this.ownedItems.clear();
         deck.resetToStandardDeck();
         System.out.println("[STATE] New run ready: jokers and Tarots cleared, "
                 + deck.totalCards() + " run cards available. Shop is open before the first round.");
@@ -485,6 +489,10 @@ public class GameState {
      */
     public int getMaxTarotCards() { return MAX_TAROT_CARDS; }
     /**
+     * Performs the ge\1 \2a\1 \2aro\1 \2ards operation.
+     */
+    public int getMaxItems() { return MAX_ITEMS; }
+    /**
      * Performs the ge\1 \2wne\1 \2okers operation.
      */
     public List<Joker> getOwnedJokers() {
@@ -496,6 +504,13 @@ public class GameState {
      */
     public List<TarotCards> getOwnedTarotCards() {
         return Collections.unmodifiableList(ownedTarotCards);
+    }
+
+    /**
+     * Performs the ge\1 \2wne\1 \2aro\1 \2ards operation.
+     */
+    public List<Item> getOwnedItems() {
+        return Collections.unmodifiableList(ownedItems);
     }
 
     /**
@@ -552,6 +567,20 @@ public class GameState {
     }
 
     /**
+     * Performs the ad\1 \2aro\1 \2ard operation.
+     */
+    public boolean addItem(Item item) {
+        if (item == null || ownedItems.size() >= MAX_ITEMS) {
+            return false;
+        }
+        ownedItems.add(item);
+        System.out.println("[ITEM] Added " + item.getName() + " to consumable slot "
+                + ownedItems.size() + "/" + MAX_ITEMS);
+        notifyStateChanged();
+        return true;
+    }
+
+    /**
      * Performs the sel\1 \2oker operation.
      */
     public boolean sellJoker(Joker joker, int sellValue) {
@@ -583,6 +612,19 @@ public class GameState {
         return tarotCards != null && sellTarotCard(tarotCards, tarotCards.getSellValue());
     }
 
+    public boolean sellItem(Item item, int sellValue) {
+        if (item == null || sellValue < 0 || !ownedItems.remove(item)) {
+            return false;
+        }
+        addCash(sellValue);
+        System.out.println("[ITEM] Sold " + item.getName() + " for $" + sellValue + ".");
+        return true;
+    }
+
+    public boolean sellItem(Item item) {
+        return item != null && sellItem(item, item.getSellValue());
+    }
+
     /**
      * Performs the mov\1 \2oker operation.
      */
@@ -600,6 +642,25 @@ public class GameState {
         ownedJokers.add(boundedIndex, joker);
         System.out.println("[JOKER] Reordered " + joker.getName() + " to slot " + (boundedIndex + 1));
         notifyStateChanged();
+    }
+
+    /**
+     * Performs the socket item to joker operation.
+     */
+    public void socketItemToJoker(Item item, Joker joker)
+        throws InvalidGameActionException{
+        if(joker.socketItem(item)){
+            ownedItems.remove(ownedItems.indexOf(item));
+        }
+        else{
+            throw new InvalidGameActionException(joker.getName() + " already full");
+        }
+    }
+
+    public void unSocketItemFromJoker(Item item, Joker joker){
+        if(joker.unSocketItem(item)){
+            ownedItems.add(item);
+        }
     }
 
     /**

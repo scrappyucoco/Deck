@@ -10,7 +10,6 @@ import com.game.deck.model.Card;
 import com.game.deck.model.Enchantment;
 import com.game.deck.model.GameState;
 import com.game.deck.model.PokerHand;
-
 import java.util.ArrayList;
 import java.util.List;
 

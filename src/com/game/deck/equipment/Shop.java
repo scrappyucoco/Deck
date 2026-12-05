@@ -83,4 +83,37 @@ public final class Shop {
         System.out.println("[SHOP] Purchased " + tarotCard.getName() + " for $" + cost + ".");
         return true;
     }
+
+    /**
+     * Performs the purchase item operation.
+     */
+    public static boolean purchaseItem(GameState state, Item item)
+            throws InvalidGameActionException {
+        if (state == null) {
+            throw new InvalidGameActionException(
+                    "Cannot buy a Item without an active game state.");
+        }
+        if (!state.isShopAccessible()) {
+            throw new InvalidGameActionException("The shop is only available between rounds.");
+        }
+        if (item == null) {
+            throw new InvalidGameActionException("Cannot buy a null Item.");
+        }
+        if (state.getOwnedItems().size() >= state.getMaxItems()) {
+            throw new InvalidGameActionException(
+                    "Cannot buy " + item.getName() + ": consumable slots are full ("
+                            + state.getMaxItems() + " maximum).");
+        }
+
+        int cost = item.getShopCost();
+        state.spendCash(cost);
+        if (!state.addItem(item)) {
+            state.addCash(cost);
+            throw new InvalidGameActionException(
+                    "Could not add " + item.getName() + " to the consumable slots; purchase refunded.");
+        }
+
+        System.out.println("[SHOP] Purchased " + item.getName() + " for $" + cost + ".");
+        return true;
+    }
 }

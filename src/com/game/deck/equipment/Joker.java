@@ -88,6 +88,20 @@ public abstract class Joker {
     }
 
     /**
+     * Performs the socke\1 \2tem operation.
+     */
+    public boolean unSocketItem(Item item) {
+        // --- SOCKET MANAGEMENT ---
+        if (sockets.contains(item)) {
+            sockets.remove(item);
+            System.out.println("[EQUIPMENT] Unsocketed " + item.getName() + " from " + this.name + " [Slot " + sockets.size() + "/2]");
+            return true;
+        }
+        System.out.println("[EQUIPMENT] Unsuccessful Removal from " + this.name);
+        return false;
+    }
+
+    /**
      * Performs the evaluate operation.
      */
     public void evaluate(ScoringContext ctx) {

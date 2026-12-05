@@ -5,9 +5,16 @@ package com.game.deck.views;
  * This source file participates in the modular Deck application.
  */
 
-import com.game.deck.equipment.Joker;
 import com.game.deck.equipment.Item;
-
+import com.game.deck.equipment.Joker;
+import java.io.File;
+import java.io.InputStream;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Button;
@@ -19,12 +26,6 @@ import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-
-import java.io.File;
-import java.io.InputStream;
-import java.net.URL;
-import java.net.URISyntaxException;
-import java.util.List;
 
 /*
  * JokerNode is the View representation of an owned or shop-offered Joker.
@@ -39,7 +40,8 @@ public class JokerNode extends StackPane {
     private final Tooltip description;
     private final Joker joker;
     private final Button sellButton;
-    private final ImageView[] socketNodes = new ImageView[MAX_SOCKETS];
+    private final Map<Button, ImageView> socketNodes = new LinkedHashMap<>();
+    private final VBox buttons = new VBox(3);
 
     /**
      * Performs the joke\1 \2ode operation.
@@ -94,15 +96,22 @@ public class JokerNode extends StackPane {
         getChildren().add(details);
 
         VBox socketGroup = new VBox();
-        for(int i = 0; i < MAX_SOCKETS; i++){
+        joker.getSockets().forEach((val) -> {
             ImageView socket = new ImageView();
-            socketNodes[i] = socket;
-            socket.setFitWidth(CARD_WIDTH*0.25);
-            socket.setFitHeight(CARD_WIDTH*0.25);
+            socket.setFitWidth(ItemNode.ITEM_SIZE);
+            socket.setFitHeight(ItemNode.ITEM_SIZE);
             socket.setPreserveRatio(true);
             socket.setSmooth(false);
             socketGroup.getChildren().add(socket);
-        }
+            
+            Button unequip = new Button();
+            unequip.getStyleClass().add("btn-unequip");
+            unequip.setVisible(false);
+            unequip.setManaged(false);
+            buttons.getChildren().add(unequip);
+
+            socketNodes.put(unequip, socket);
+        });
         socketGroup.setSpacing(5);
         socketGroup.setAlignment(Pos.BOTTOM_LEFT);
         getChildren().add(socketGroup);
@@ -118,14 +127,19 @@ public class JokerNode extends StackPane {
                 sellAction.run();
             }
         });
-        StackPane.setAlignment(sellButton, Pos.TOP_RIGHT);
-        getChildren().add(sellButton);
+        buttons.setAlignment(Pos.TOP_RIGHT);
+        buttons.getChildren().addFirst(sellButton);
+        getChildren().add(buttons);
 
         setOnMouseClicked(event -> {
             // Owned nodes expose sell controls; shop offers pass a null action.
             if (sellAction != null) {
                 sellButton.setVisible(!sellButton.isVisible());
                 sellButton.setManaged(sellButton.isVisible());
+                for(Button unequip: socketNodes.keySet()){
+                    unequip.setVisible(sellButton.isVisible());
+                    unequip.setManaged(sellButton.isVisible());
+                }
                 System.out.println("[UI] Joker selected: " + joker.getName()
                         + " | sellButtonVisible=" + sellButton.isVisible());
             }
@@ -223,15 +237,28 @@ public class JokerNode extends StackPane {
     private void updateSockets() {
         List<Item> sockets = joker.getSockets();
         String text = joker.getName() + "\n" + joker.getDescription();
-        for (int i = 0; i < sockets.size(); i++) {
+        int i = 0;
+        for (Button button: socketNodes.keySet()) {
             Image image = loadImage(sockets.get(i).getAssetPath());
             if (image == null) {
                 image = loadImage("assets/items/ego_relic.png");
             }
-            socketNodes[i].setImage(image);
+            socketNodes.get(button).setImage(image);
+            button.setText("UNEQUIP\n" + sockets.get(i).getName());
             text += "\n\n" + sockets.get(i).getName() + "\n" + sockets.get(i).getDescription();
+            i++;
         }
         description.setText(text);
+    }
+
+    public void attachUnequip(Consumer<Item> func){
+        List<Item> sockets = joker.getSockets();
+        int i = 0;
+        for (Button unequip: socketNodes.keySet()) {
+            Item item = sockets.get(i);
+            unequip.setOnAction(event->func.accept(item));
+            i++;
+        }
     }
 
     /**

@@ -5,34 +5,35 @@ package com.game.deck.views;
  * This source file participates in the modular Deck application.
  */
 
+import com.game.deck.engine.BasePokerEngine;
+import com.game.deck.engine.ScoringEngine;
+import com.game.deck.equipment.Item;
 import com.game.deck.equipment.Joker;
 import com.game.deck.equipment.Shop;
 import com.game.deck.equipment.TarotCards;
-import com.game.deck.engine.BasePokerEngine;
-import com.game.deck.engine.ScoringEngine;
 import com.game.deck.exception.InvalidGameActionException;
 import com.game.deck.model.Card;
 import com.game.deck.model.GameState;
-
-import javafx.application.Platform;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.input.TransferMode;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Orientation;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.TransferMode;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 
 /*
  * GameView is the main JavaFX View/controller surface for one run.
@@ -46,8 +47,11 @@ public class GameView extends BorderPane {
     private final List<CardNode> activeCardNodes = new ArrayList<>();
     private final List<Joker> shopOffers = new ArrayList<>();
     private final List<TarotCards> tarotShopOffers = new ArrayList<>();
+    private final List<Item> itemShopOffers = new ArrayList<>();
     private final Map<Joker, Button> shopBuyButtons = new LinkedHashMap<>();
     private final Map<TarotCards, Button> tarotBuyButtons = new LinkedHashMap<>();
+    private final Map<Item, Button> itemBuyButtons = new LinkedHashMap<>();
+    private final StackPane itemSellButtonsContainer = new StackPane();
     private boolean firstRoundStarted;
     private boolean shopOpen = true;
     private StackPane centerLayer;
@@ -62,12 +66,15 @@ public class GameView extends BorderPane {
     private final Label handScorePreviewLabel = new Label();
     private final Label shopMessageLabel = new Label();
     private final Label tarotShopMessageLabel = new Label();
+    private final Label itemShopMessageLabel = new Label();
     private final HBox handContainer = new HBox(10);
     private final HBox ownedJokersContainer = new HBox(15);
     private final HBox ownedTarotCardsContainer = new HBox(12);
+    private final FlowPane ownedItemsContainer = new FlowPane(Orientation.HORIZONTAL, 10, 15);
     private final HBox shopOfferContainer = new HBox(12);
     private final HBox tarotShopOfferContainer = new HBox(12);
-    private final VBox shopPanel = new VBox(8);
+    private final VBox itemShopOfferContainer = new VBox(12);
+    private final HBox shopPanel = new HBox(8);
     private final Button shopButton = new Button("Shop");
     private final Button startRoundButton = new Button("Start Round");
     private final Button playButton = new Button("Play Hand");
@@ -185,6 +192,11 @@ public class GameView extends BorderPane {
         ownedTarotCardsContainer.setAlignment(Pos.CENTER);
         configureEquipmentSlot(ownedTarotCardsContainer, 2);
 
+        Label itemTitle = new Label("Items");
+        itemTitle.getStyleClass().add("section-title");
+        ownedItemsContainer.setAlignment(Pos.TOP_CENTER);
+        configureEquipmentSlot(ownedItemsContainer, 2, 3);
+
         handContainer.setAlignment(Pos.CENTER);
         handContainer.setSpacing(-15);
         handContainer.setMinHeight(CardNode.CARD_HEIGHT + 20);
@@ -194,7 +206,8 @@ public class GameView extends BorderPane {
 
         VBox jokerColumn = new VBox(8, jokerTitle, ownedJokersContainer);
         VBox tarotColumn = new VBox(8, tarotTitle, ownedTarotCardsContainer);
-        HBox equipmentRow = new HBox(24, jokerColumn, tarotColumn);
+        VBox itemColumn = new VBox(8, itemTitle, ownedItemsContainer, itemSellButtonsContainer);
+        HBox equipmentRow = new HBox(24, jokerColumn, itemColumn, tarotColumn);
         equipmentRow.getStyleClass().add("equipment-row");
         equipmentRow.setTranslateY(-35);
         VBox playArea = new VBox(30, equipmentRow, handContainer);
@@ -216,6 +229,16 @@ public class GameView extends BorderPane {
         slot.getStyleClass().add("equipment-slot");
     }
 
+    private void configureEquipmentSlot(FlowPane slot, int hCapacity, int vCapacity) {
+        double width = hCapacity * ItemNode.ITEM_SIZE + (hCapacity - 1) * 10 + 25;
+        double height = vCapacity * ItemNode.ITEM_SIZE + (vCapacity - 1) * 15 + 25;
+        slot.setMinSize(width, height);
+        slot.setPrefSize(width, height);
+        slot.setMaxSize(width, height);
+        slot.setAlignment(Pos.CENTER);
+        slot.getStyleClass().add("equipment-slot");
+    }
+
     private void buildShopPanel() {
         // --- SHOP OFFER RENDERING ---
         Label title = new Label("SHOP");
@@ -224,12 +247,22 @@ public class GameView extends BorderPane {
         Label tarotTitle = new Label("TAROT CONSUMABLES");
         tarotTitle.getStyleClass().add("shop-title");
         tarotShopMessageLabel.getStyleClass().add("shop-message");
+        Label itemTitle = new Label("ITEMS");
+        itemTitle.getStyleClass().add("shop-title");
+        itemShopMessageLabel.getStyleClass().add("shop-message");
+
+        VBox leftSide = new VBox(4);
+        leftSide.getChildren().addAll(title, shopMessageLabel, shopOfferContainer,
+                tarotTitle, tarotShopMessageLabel, tarotShopOfferContainer);
+
+        VBox rightSide = new VBox(4);
+        rightSide.getChildren().addAll(itemTitle, itemShopMessageLabel, itemShopOfferContainer);
 
         shopOfferContainer.setAlignment(Pos.CENTER);
         tarotShopOfferContainer.setAlignment(Pos.CENTER);
+        itemShopOfferContainer.setAlignment(Pos.TOP_CENTER);
         rerollShopOffers();
-        shopPanel.getChildren().addAll(title, shopMessageLabel, shopOfferContainer,
-                tarotTitle, tarotShopMessageLabel, tarotShopOfferContainer);
+        shopPanel.getChildren().addAll(leftSide, rightSide);
     }
 
     private void buildBottomArea() {
@@ -361,6 +394,7 @@ public class GameView extends BorderPane {
         renderHand();
         renderJokers();
         renderTarotCards();
+        renderItems();
         updateHandPreview();
         updateShop();
         updateRoundState();
@@ -392,7 +426,10 @@ public class GameView extends BorderPane {
             JokerNode node = new JokerNode(joker,
                     () -> sellJoker(joker));
             node.setOnDragOver(event -> {
-                if (event.getGestureSource() instanceof JokerNode source && source != node) {
+                if (
+                    event.getGestureSource() instanceof JokerNode source && source != node ||
+                    event.getGestureSource() instanceof ItemNode
+                ) {
                     event.acceptTransferModes(TransferMode.MOVE);
                 }
                 event.consume();
@@ -404,10 +441,29 @@ public class GameView extends BorderPane {
                     System.out.println("[UI] Joker dragged to slot " + (targetIndex + 1));
                     renderJokers();
                     event.setDropCompleted(true);
+                }
+                else if (event.getGestureSource() instanceof ItemNode source) {
+                    try{
+                        gameState.socketItemToJoker(source.getItem(), node.getJoker());
+                    }
+                    catch(InvalidGameActionException exception){
+                        handTypeLabel.setText("Socket rejected: " + exception.getMessage());
+                    }
+                    finally{
+                        renderJokers();
+                        renderItems();
+                        event.setDropCompleted(true);
+                    }
                 } else {
                     event.setDropCompleted(false);
                 }
                 event.consume();
+            });
+            node.attachUnequip(
+                (item) -> {
+                    gameState.unSocketItemFromJoker(item, joker);
+                    renderJokers();
+                    renderItems();
             });
             ownedJokersContainer.getChildren().add(node);
         }
@@ -425,7 +481,28 @@ public class GameView extends BorderPane {
 
         for (TarotCards tarotCard : gameState.getOwnedTarotCards()) {
             ownedTarotCardsContainer.getChildren().add(
-                    new TarotNode(tarotCard, () -> useTarotCard(tarotCard)));
+                    new TarotNode(tarotCard, () -> useTarotCard(tarotCard), () -> sellTarotCard(tarotCard)));
+        }
+    }
+
+    private void renderItems() {
+        ownedItemsContainer.getChildren().clear();
+        itemSellButtonsContainer.getChildren().clear();
+        if (gameState.getOwnedItems().isEmpty()) {
+            Label empty = new Label("No Items \n"
+                    + gameState.getOwnedItems().size() + "/" + gameState.getMaxItems() + " slots");
+            empty.getStyleClass().add("empty-jokers");
+            ownedItemsContainer.getChildren().add(empty);
+            return;
+        }
+
+        Map<Button, ItemNode> sellButtonsAndNode = new LinkedHashMap<>();
+        for (Item item : gameState.getOwnedItems()) {
+            ItemNode node = new ItemNode(item, ()->sellItem(item), sellButtonsAndNode);
+            Button sellButton = node.getSellButton();
+            sellButtonsAndNode.put(sellButton, node);
+            ownedItemsContainer.getChildren().add(node);
+            itemSellButtonsContainer.getChildren().add(sellButton);
         }
     }
 
@@ -522,12 +599,24 @@ public class GameView extends BorderPane {
                             || gameState.getCash() < offerCost
                             || gameState.getOwnedTarotCards().size() >= gameState.getMaxTarotCards());
         }
+        for (Map.Entry<Item, Button> entry : itemBuyButtons.entrySet()) {
+            Item offer = entry.getKey();
+            int offerCost = offer.getShopCost();
+            Button buyButton = entry.getValue();
+            buyButton.setText("Buy " + offer.getName() + " ($" + offerCost + ")");
+            buyButton.setDisable(
+                    !accessible
+                            || gameState.getCash() < offerCost
+                            || gameState.getOwnedItems().size() >= gameState.getMaxItems());
+        }
         shopMessageLabel.setText("Choose an offer | "
                 + gameState.getOwnedJokers().size() + "/" + gameState.getMaxJokers() + " slots used");
         tarotShopMessageLabel.setText(tarotShopOffers.isEmpty()
                 ? "No Tarot cards are registered yet."
                 : "Choose an offer | " + gameState.getOwnedTarotCards().size()
                         + "/" + gameState.getMaxTarotCards() + " slots used");
+        itemShopMessageLabel.setText("Choose an offer | "
+                + gameState.getOwnedItems().size() + "/" + gameState.getMaxItems() + " slots used");
     }
 
     private void rerollShopOffers() {
@@ -535,6 +624,8 @@ public class GameView extends BorderPane {
         shopOffers.addAll(Joker.createShopOffers(MAX_SHOP_OFFERS));
         tarotShopOffers.clear();
         tarotShopOffers.addAll(TarotCards.createShopOffers(MAX_SHOP_OFFERS));
+        itemShopOffers.clear();
+        itemShopOffers.addAll(Item.createShopOffers(MAX_SHOP_OFFERS));
         renderShopOffers();
     }
 
@@ -577,6 +668,25 @@ public class GameView extends BorderPane {
             offerCard.setAlignment(Pos.CENTER);
             tarotShopOfferContainer.getChildren().add(offerCard);
         }
+
+        itemShopOfferContainer.getChildren().clear();
+        itemBuyButtons.clear();
+        for (Item offer : itemShopOffers) {
+            Label description = new Label(offer.getDescription());
+            description.getStyleClass().add("shop-message");
+            description.setWrapText(true);
+            description.setMaxWidth(150);
+
+            Button buyButton = new Button();
+            buyButton.getStyleClass().add("btn-primary");
+            buyButton.setOnAction(event -> buyItemOffer(offer));
+            itemBuyButtons.put(offer, buyButton);
+
+            VBox offerCard = new VBox(6, new ItemNode(offer), description, buyButton);
+            offerCard.getStyleClass().add("shop-offer");
+            offerCard.setAlignment(Pos.CENTER);
+            itemShopOfferContainer.getChildren().add(offerCard);
+        }
     }
 
     private void buyShopOffer(Joker offer) {
@@ -605,6 +715,19 @@ public class GameView extends BorderPane {
         }
     }
 
+    private void buyItemOffer(Item offer) {
+        System.out.println("[UI] Buy Item " + offer.getName() + " clicked.");
+        try {
+            if (Shop.purchaseItem(gameState, offer)) {
+                rerollShopOffers();
+                refreshUI();
+            }
+        } catch (InvalidGameActionException exception) {
+            System.out.println("[UI] Item purchase rejected: " + exception.getMessage());
+            itemShopMessageLabel.setText("Purchase rejected: " + exception.getMessage());
+        }
+    }
+
     private void useTarotCard(TarotCards tarotCard) {
         System.out.println("[UI] Use Tarot " + tarotCard.getName() + " clicked.");
         try {
@@ -625,6 +748,12 @@ public class GameView extends BorderPane {
 
     private void sellTarotCard(TarotCards tarotCards) {
         if (gameState.sellTarotCard(tarotCards)) {
+            refreshUI();
+        }
+    }
+
+    private void sellItem(Item item) {
+        if (gameState.sellItem(item)) {
             refreshUI();
         }
     }

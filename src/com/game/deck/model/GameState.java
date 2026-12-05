@@ -45,6 +45,7 @@ public class GameState {
     private int maxHandSize;
     private int cash;
     private int baseChipsModifier;
+    private double baseMultModifier;
     private boolean inSpecialChallenge;
     private boolean roundActive;
 
@@ -79,6 +80,7 @@ public class GameState {
         this.ante = 1;
         this.cash = 4;
         this.baseChipsModifier = 0;
+        this.baseMultModifier = 0;
         this.inSpecialChallenge = false;
         this.roundActive = false;
         this.currentScore = 0;
@@ -290,6 +292,26 @@ public class GameState {
         this.baseChipsModifier += amount;
         System.out.println("[STATE] Base Chips added: +" + amount
                 + " | Net Base Chip Modifier: " + this.baseChipsModifier);
+        notifyStateChanged();
+    }
+
+    /**
+     * Returns the cumulative run-level modifier applied to every hand's base mult.
+     */
+    public double getBaseMultModifier() {
+        return baseMultModifier;
+    }
+
+    /**
+     * Adds base mult to every scored hand in the current run.
+     */
+    public void addBaseMult(double amount) {
+        if (!Double.isFinite(amount) || amount < 0) {
+            throw new IllegalArgumentException("Base mult bonus must be finite and non-negative");
+        }
+        baseMultModifier += amount;
+        System.out.println("[STATE] Base Mult added: +" + amount
+                + " | Net Base Mult Modifier: " + baseMultModifier);
         notifyStateChanged();
     }
 

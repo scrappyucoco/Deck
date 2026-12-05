@@ -358,7 +358,10 @@ public class GameView extends BorderPane {
         List<Card> selected = getSelectedCards();
         if (selected.isEmpty()) {
             handTypeLabel.setText(gameState.isRoundActive() ? "Select 1 to 5 cards" : "Start a round to play");
-            handScorePreviewLabel.setText("0 Chips  x  0 Mult = 0 ");
+            double baseMultModifier = gameState.getBaseMultModifier();
+            handScorePreviewLabel.setText(baseMultModifier == 0
+                    ? "0 Chips  x  0 Mult = 0 "
+                    : String.format("Base Mult Bonus: +%.1f", baseMultModifier));
             System.out.println("[PREVIEW] selected=0 | chips=0 | mult=0.0 | score=0");
             return;
         }

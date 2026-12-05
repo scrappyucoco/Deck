@@ -23,7 +23,10 @@ public abstract class Occurrence {
     private static final List<Supplier<? extends Occurrence>> OCCURRENCE_POOL = List.of(
             MonologueTrial::new,
             CashWindfallOccurrence::new,
-            PerfectShotOccurrence::new
+            PerfectShotOccurrence::new,
+            OverworkedGeniusOccurrence::new,
+            AbsurdistToyBoxOccurrence::new,
+            QuantumBoxOccurrence::new
     );
     private final String title;
     private final String description;

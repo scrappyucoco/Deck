@@ -78,8 +78,10 @@ public final class BasePokerEngine {
         long startingBaseChips = Math.max(
                 0,
                 handType.getChips() + (gameState == null ? 0 : gameState.getBaseChipsModifier()));
+        double startingBaseMult = handType.getMult()
+                + (gameState == null ? 0 : gameState.getBaseMultModifier());
         ScoringContext context = new ScoringContext(
-                startingBaseChips, handType.getMult(), handType, gameState, true, validCards);
+                startingBaseChips, startingBaseMult, handType, gameState, true, validCards);
         // [CUSTOMIZATION: ADD NEW JOKERS HERE]
         // Preview the same hand-base hook used by the authoritative scorer.
         if (activeJokers != null) {

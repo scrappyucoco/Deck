@@ -501,3 +501,75 @@
     -fx-font-size: 13px;
     -fx-text-fill: #f8fafc;
 }
+
+.custom-alert {
+    -fx-background-color: rgba(0, 0, 0, 0.8);
+    -fx-border-color: #2563eb;
+    -fx-border-radius: 15px;
+    -fx-background-radius: 15px;
+    -fx-border-width: 5px;
+}
+
+
+.custom-alert .header-panel {
+    -fx-background-color: transparent;
+}
+
+
+.custom-alert .header-panel .label {
+    -fx-text-fill: #fff;
+    -fx-alignment:center;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 0px;
+}
+
+.custom-alert > .content.label {
+    -fx-text-fill: #fff;
+    -fx-font-size: 14px;
+    -fx-padding: 10px;
+}
+
+.custom-alert .button-bar .button {
+    -fx-background-color: #76a9fc;
+    -fx-text-fill: #11111b;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+}
+
+.custom-alert .button-bar .button:hover {
+    -fx-background-color: #b4befe;
+}
+
+.gamePopup{
+    -fx-background-color: rgba(0, 0, 0, 0.95);
+    -fx-border-width: 0px 0px 0px 5px;
+    -fx-border-color: #2563eb;
+    -fx-max-width:400px;
+}
+
+.gamePopup .label, .gamePopup .button{
+    -fx-text-fill: #fff;
+}
+
+.gamePopup .mainContent{
+    -fx-padding: 3px 65px 3px 10px;
+}
+
+.gamePopup .headerPanel{
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+}
+.gamePopup .messagePanel{
+    -fx-font-size: 15px;
+    -fx-wrap-text: true;
+}
+
+.gamePopup .button{
+    -fx-font-weight: bold;
+    -fx-background-color: transparent;
+    -fx-border-width: 0px;
+    -fx-cursor: hand;
+    -fx-padding: 5px;
+}

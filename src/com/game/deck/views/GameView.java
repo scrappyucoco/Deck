@@ -27,6 +27,7 @@ import javafx.scene.input.TransferMode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -37,6 +38,7 @@ public class GameView extends BorderPane {
 
     private final GameState gameState;
     private final GamePopup gamePopup;
+    private final Pane notificationLayer = new Pane();
     private final List<CardNode> activeCardNodes = new ArrayList<>();
     private final List<Joker> shopOffers = new ArrayList<>();
     private final List<TarotCards> tarotShopOffers = new ArrayList<>();
@@ -83,19 +85,29 @@ public class GameView extends BorderPane {
     public GameView(GameState gameState) {
         // Setup
         this.gameState = Objects.requireNonNull(gameState, "gameState");
-        this.gamePopup = new GamePopup(this);
+        this.gamePopup = new GamePopup(notificationLayer);
         getStyleClass().add("poker-table");
         setPadding(new Insets(15));
 
         buildTopBar();
         buildCenterArea();
         buildBottomArea();
+        notificationLayer.setManaged(false);
+        getChildren().add(notificationLayer);
         this.gameState.addStateChangeListener(this::handleModelStateChanged);
         refreshUI();
         showRoundSummary(
                 "READY FOR ANTE 1",
                 shopPreparationMessage(),
                 "Starting cash: $" + gameState.getCash());
+    }
+
+    @Override
+    protected void layoutChildren() {
+        super.layoutChildren();
+        // BorderPane ignores unmanaged children during layout; size the scaled UI overlay explicitly.
+        notificationLayer.resizeRelocate(0, 0, getWidth(), getHeight());
+        notificationLayer.requestLayout();
     }
 
     private void handleModelStateChanged() {

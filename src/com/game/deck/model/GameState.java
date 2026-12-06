@@ -17,13 +17,13 @@ public class GameState {
     // table, or change getTargetScoreForAnte() for a different late-run policy.
     private static final long[] ANTE_TARGET_SCORES = {
             300, 
-            500, 
+            550, 
             850, 
-            1200, 
-            2000, 
-            3000, 
-            4500, 
-            6000
+            1250, 
+            2100, 
+            3300, 
+            4800, 
+            6400
     };
 
     private int ante;

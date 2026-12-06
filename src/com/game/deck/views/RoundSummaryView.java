@@ -42,6 +42,8 @@ public final class RoundSummaryView extends StackPane {
         // Details
         for (String detail : details) {
             Label detailLabel = new Label(detail);
+            detailLabel.setWrapText(true);
+            detailLabel.setMaxWidth(Double.MAX_VALUE);
             detailLabel.setAlignment(Pos.CENTER);
             detailLabel.setTextAlignment(TextAlignment.CENTER);
             detailLabel.getStyleClass().add("round-summary-detail");

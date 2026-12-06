@@ -392,6 +392,43 @@
     -fx-text-fill: #facc15;
 }
 
+.game-over-backdrop {
+    -fx-background-color: rgba(15, 23, 42, 0.9);
+    -fx-padding: 12px;
+}
+
+.game-over-dialog {
+    -fx-background-color: #0f172a;
+    -fx-border-color: #f87171;
+    -fx-border-width: 2px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.8), 18, 0.3, 0, 5);
+}
+
+.game-over-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f87171;
+}
+
+.game-over-subtitle {
+    -fx-font-size: 16px;
+    -fx-text-fill: #cbd5e1;
+}
+
+.game-over-stats {
+    -fx-background-color: rgba(0, 0, 0, 0.35);
+    -fx-background-radius: 8px;
+    -fx-padding: 18px;
+}
+
+.game-over-stat {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #facc15;
+}
+
 .shop-start-round-button {
     -fx-font-size: 18.75px;
     -fx-font-weight: bold;

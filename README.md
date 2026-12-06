@@ -39,6 +39,8 @@ pre-round events to prepare for the next hand.
   multiplier or a consumable item; the Gilded Mirror offers penalties to hand
   size or base chips.
 - **Run progression:** Meet each ante's score target to advance through the run.
+  Ante targets scale exponentially after Ante 8, and a failed blind ends the run
+  with a summary of your run records.
 
 ## Code Structure
 

@@ -13,31 +13,28 @@ import java.util.Map;
 
 public class GameState {
     // [TWEAK SCORE VALUES HERE]
-    // Each array element is the target for one ante; add a value to extend the
-    // table, or change getTargetScoreForAnte() for a different late-run policy.
     private static final long[] ANTE_TARGET_SCORES = {
-            300, 
-            550, 
-            850, 
-            1250, 
-            2100, 
-            3300, 
-            4800, 
-            6400
+            300, 800, 2_000, 5_000, 11_000, 20_000, 35_000, 50_000
     };
+    private static final double ENDLESS_ANTE_SCALE = 1.75;
 
     private int ante;
+    private int highestAnteReached;
     private long targetScore;
     private long currentScore;
+    private long highestHandScore;
+    private long highestRoundScore;
     private int handsRemaining;
     private int discardsRemaining;
     private int maxHandSize;
     private int roundHandSizeModifier;
     private int cash;
+    private long totalCashAccumulated;
     private int baseChipsModifier;
     private double baseMultModifier;
     private boolean inSpecialChallenge;
     private boolean roundActive;
+    private boolean gameOver;
 
     private final Deck deck;
     private final List<Map<String, String>> notifications = new ArrayList<>();
@@ -73,11 +70,19 @@ public class GameState {
     public void startNewRun() {
         this.ante = 1;
         this.cash = 4;
+        this.totalCashAccumulated = 4;
+        this.highestAnteReached = 0;
+        this.highestHandScore = 0;
+        this.highestRoundScore = 0;
         this.baseChipsModifier = 0;
         this.baseMultModifier = 0;
         this.inSpecialChallenge = false;
         this.roundActive = false;
+        this.gameOver = false;
         this.roundHandSizeModifier = 0;
+        this.maxHandSize = 8;
+        this.handsRemaining = 0;
+        this.discardsRemaining = 0;
         this.currentScore = 0;
         this.targetScore = getTargetScoreForAnte(ante);
         this.hand.clear();
@@ -85,21 +90,30 @@ public class GameState {
         this.ownedTarotCards.clear();
         this.ownedItems.clear();
         this.occurrenceStatuses.clear();
+        this.notifications.clear();
         deck.resetToStandardDeck();
         System.out.println("[STATE] New run ready: jokers and Tarots cleared, "
                 + deck.totalCards() + " run cards available. Shop is open before the first round.");
         notifyStateChanged();
     }
 
+    public void resetRun() {
+        startNewRun();
+    }
+
     public void startRound(long targetScore, int hands, int discards)
             throws InvalidGameActionException {
         // [ROUND LIFECYCLE]
+        if (gameOver) {
+            throw new InvalidGameActionException("Cannot start a round after the run has ended.");
+        }
         if (targetScore < 0 || hands < 0 || discards < 0) {
             throw new InvalidGameActionException(
                     "Cannot start a round with negative values: target=" + targetScore
                             + ", hands=" + hands + ", discards=" + discards + ".");
         }
         this.targetScore = targetScore;
+        this.highestAnteReached = Math.max(highestAnteReached, ante);
         this.currentScore = 0;
         this.handsRemaining = hands;
         this.discardsRemaining = discards;
@@ -117,6 +131,9 @@ public class GameState {
     }
 
     public void startNextRound() throws InvalidGameActionException {
+        if (gameOver) {
+            throw new InvalidGameActionException("Cannot advance after the run has ended.");
+        }
         if (roundActive) {
             throw new InvalidGameActionException(
                     "Cannot start another round while the current round is active.");
@@ -134,6 +151,7 @@ public class GameState {
         // [ROUND END]
         int earned = 3 + handsRemaining;
         cash += earned;
+        totalCashAccumulated += earned;
         roundHandSizeModifier = 0;
         occurrenceStatuses.removeIf(status -> status.duration() == StatusDuration.ROUND);
         // Drop the round hand so shop-phase Tarot or UI actions cannot reach
@@ -154,6 +172,9 @@ public class GameState {
 
     public void playSelectedCards(List<Card> selected) throws InvalidGameActionException {
         // [PLAYER ACTIONS]
+        if (gameOver) {
+            throw new InvalidGameActionException("Cannot play cards after the run has ended.");
+        }
         if (!roundActive) {
             throw new InvalidGameActionException("Cannot play cards while no round is active.");
         }
@@ -171,6 +192,9 @@ public class GameState {
     // Throws InvalidGameActionException when the round is inactive, no discards remain,
     // or the selection is invalid or contains other than 1-5 cards from the hand.
     public void discardSelectedCards(List<Card> selected) throws InvalidGameActionException {
+        if (gameOver) {
+            throw new InvalidGameActionException("Cannot discard cards after the run has ended.");
+        }
         if (!roundActive) {
             throw new InvalidGameActionException("Cannot discard cards while no round is active.");
         }
@@ -189,6 +213,9 @@ public class GameState {
     public void addCash(int amount) {
         // [ECONOMY]
         this.cash += amount;
+        if (amount > 0) {
+            totalCashAccumulated += amount;
+        }
         System.out.println("[STATE] Cash updated: +$" + amount + " | Current Balance: $" + this.cash);
         notifyStateChanged();
     }
@@ -276,6 +303,10 @@ public class GameState {
     public int getAnte() { return ante; }
     public void setAnte(int ante) { this.ante = ante; }
     public int getCash() { return cash; }
+    public long getTotalCashAccumulated() { return totalCashAccumulated; }
+    public int getHighestAnteReached() { return highestAnteReached; }
+    public long getHighestHandScore() { return highestHandScore; }
+    public long getHighestRoundScore() { return highestRoundScore; }
     public int getHandsRemaining() { return handsRemaining; }
     public void useHand() { if (handsRemaining > 0) handsRemaining--; }
     public void resetHands() { this.handsRemaining = 4; }
@@ -340,6 +371,11 @@ public class GameState {
         }
         long previousScore = currentScore;
         this.currentScore += points;
+        highestHandScore = Math.max(highestHandScore, points);
+        highestRoundScore = Math.max(highestRoundScore, currentScore);
+        if (roundActive && handsRemaining == 0 && currentScore < targetScore) {
+            gameOver = true;
+        }
         System.out.println("[STATE] Score changed: " + previousScore + " -> " + currentScore
                 + " (+" + points + ")");
         notifyStateChanged();
@@ -354,7 +390,7 @@ public class GameState {
         notifyStateChanged();
     }
     public boolean isRoundWon() { return currentScore >= targetScore; }
-    public boolean isGameOver() { return handsRemaining <= 0 && !isRoundWon(); }
+    public boolean isGameOver() { return gameOver; }
     public long getCurrentBlindTarget() { return targetScore; }
     public void setCurrentBlindTarget(long target) {
         if (target < 0) {
@@ -367,8 +403,12 @@ public class GameState {
         if (ante < 1) {
             throw new IllegalArgumentException("Ante must be at least 1");
         }
-        int index = Math.min(ante - 1, ANTE_TARGET_SCORES.length - 1);
-        return ANTE_TARGET_SCORES[index];
+        if (ante <= ANTE_TARGET_SCORES.length) {
+            return ANTE_TARGET_SCORES[ante - 1];
+        }
+        double scaledTarget = ANTE_TARGET_SCORES[ANTE_TARGET_SCORES.length - 1]
+                * Math.pow(ENDLESS_ANTE_SCALE, ante - ANTE_TARGET_SCORES.length);
+        return scaledTarget >= Long.MAX_VALUE ? Long.MAX_VALUE : Math.round(scaledTarget);
     }
     // Returns an unmodifiable view of the current hand. Ordering changes go
     // through the sortHandByRank() and sortHandBySuit() domain methods.

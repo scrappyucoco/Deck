@@ -32,6 +32,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 
 public class GameView extends BorderPane {
     private static final int MAX_SHOP_OFFERS = 3;
@@ -52,6 +53,7 @@ public class GameView extends BorderPane {
     private StackPane centerLayer;
     private VBox playArea;
     private RoundSummaryView activeRoundSummary;
+    private GameOverPopup activeGameOverPopup;
 
     // Labels
     private final Label scoreLabel = createHeaderLabel("");
@@ -448,11 +450,9 @@ public class GameView extends BorderPane {
                     gameState.getOwnedJokers(),
                     gameState);
             gameState.addScore(score);
-            gameState.refillHand();
             System.out.println("[UI] Score applied: +" + score + " | total=" + gameState.getCurrentScore());
 
-            if (gameState.isRoundWon() || gameState.isGameOver()) {
-                boolean roundWon = gameState.isRoundWon();
+            if (gameState.isRoundWon()) {
                 int ante = gameState.getAnte();
                 long scoreTotal = gameState.getCurrentScore();
                 long targetScore = gameState.getTargetScore();
@@ -460,13 +460,19 @@ public class GameView extends BorderPane {
                 gameState.endRound();
                 int cashEarned = gameState.getCash() - cashBeforeEnd;
                 showRoundSummary(
-                        "ANTE " + ante + (roundWon ? " CLEARED" : " ENDED"),
+                        "ANTE " + ante + " CLEARED",
                         shopPreparationMessage(),
                         "Score: " + scoreTotal + " / " + targetScore,
                         "Cash earned: +$" + cashEarned,
-                        "Cash balance: $" + gameState.getCash());
+                        "Cash balance: $" + gameState.getCash(),
+                        "Best hand this run: " + gameState.getHighestHandScore(),
+                        "Highest round score: " + gameState.getHighestRoundScore());
                 // Occurrences
                 // Invoke new Occurrence implementations here after endRound().
+            } else if (gameState.isGameOver()) {
+                showGameOverScreen();
+            } else {
+                gameState.refillHand();
             }
             refreshUI();
         } catch (InvalidGameActionException exception) {
@@ -753,7 +759,39 @@ public class GameView extends BorderPane {
     private void closeAllOverlays() {
         centerLayer.getChildren().removeIf(node -> node != playArea && node != shopPanel);
         activeRoundSummary = null;
+        activeGameOverPopup = null;
         gamePopup.closeAll();
+    }
+
+    private void showGameOverScreen() {
+        shopOpen = false;
+        shopPanel.setVisible(false);
+        shopPanel.setManaged(false);
+        updateRoundState();
+        GameOverPopup popup = new GameOverPopup(
+                gameState, this::restartRun, this::quitToMenu);
+        activeGameOverPopup = popup;
+        centerLayer.getChildren().add(popup);
+        popup.toFront();
+    }
+
+    private void restartRun() {
+        closeAllOverlays();
+        gameState.resetRun();
+        firstRoundStarted = false;
+        shopOpen = false;
+        rerollShopOffers();
+        refreshUI();
+        showRoundSummary(
+                "READY FOR ANTE 1",
+                shopPreparationMessage(),
+                "Starting cash: $" + gameState.getCash());
+    }
+
+    private void quitToMenu() {
+        if (getScene() != null && getScene().getWindow() instanceof Stage stage) {
+            stage.close();
+        }
     }
 
     private void updateShop() {
@@ -957,9 +995,9 @@ public class GameView extends BorderPane {
 
     private void updateRoundState() {
         boolean active = gameState.isRoundActive();
-        playButton.setDisable(!active || gameState.getHandsRemaining() <= 0);
-        discardButton.setDisable(!active || gameState.getDiscardsRemaining() <= 0);
-        startRoundButton.setDisable(active);
+        playButton.setDisable(!active || gameState.getHandsRemaining() <= 0 || gameState.isGameOver());
+        discardButton.setDisable(!active || gameState.getDiscardsRemaining() <= 0 || gameState.isGameOver());
+        startRoundButton.setDisable(active || gameState.isGameOver());
 
         if (!active) {
             if (gameState.isRoundWon()) {

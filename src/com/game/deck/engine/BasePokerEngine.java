@@ -69,7 +69,7 @@ public final class BasePokerEngine {
         double startingBaseMult = handType.getMult()
                 + (gameState == null ? 0 : gameState.getBaseMultModifier());
         ScoringContext context = new ScoringContext(
-                startingBaseChips, startingBaseMult, handType, gameState, true, validCards);
+                startingBaseChips, startingBaseMult, handType, gameState, true, validCards, scoringCards);
         if (activeJokers != null) {
             for (Joker joker : activeJokers) {
                 if (joker != null) {

@@ -32,7 +32,7 @@ public class ScoringEngine {
         double startingBaseMult = handType.getMult()
                 + (gameState == null ? 0 : gameState.getBaseMultModifier());
         ScoringContext ctx = new ScoringContext(
-                startingBaseChips, startingBaseMult, handType, gameState, false, playedCards);
+                startingBaseChips, startingBaseMult, handType, gameState, false, playedCards, scoringCards);
 
         System.out.println("\n------------------------------------------------------------");
         System.out.println("[PARSER LOG] Hand Evaluated: " + handType.getDisplayName() +

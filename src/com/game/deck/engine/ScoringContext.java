@@ -7,7 +7,9 @@ import com.game.deck.model.Rank;
 import com.game.deck.model.Suit;
 import com.game.deck.equipment.Joker;
 
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
  // ScoringContext is the mutable Engine for one hand score.
  // ScoringEngine, Joker, and Item implementations mutate or set it in pipeline order. 
@@ -24,6 +26,8 @@ public class ScoringContext {
     private final GameState gameState;
     private final boolean preview;
     private final List<Card> playedCards;
+    private final List<Card> scoringCards;
+    private final Map<Joker, Double> cappedJokerMult = new IdentityHashMap<>();
 
     // Creates a scoring context.
     public ScoringContext(long baseChips, double baseMult) {
@@ -50,6 +54,19 @@ public class ScoringContext {
             boolean preview,
             List<Card> playedCards
     ) {
+        this(baseChips, baseMult, handType, gameState, preview, playedCards, playedCards);
+    }
+
+    // Creates a scoring context with the cards that contribute to the evaluated hand.
+    public ScoringContext(
+            long baseChips,
+            double baseMult,
+            PokerHand handType,
+            GameState gameState,
+            boolean preview,
+            List<Card> playedCards,
+            List<Card> scoringCards
+    ) {
         this.originalBaseChips = baseChips;
         this.originalBaseMult = baseMult;
         this.baseChips = baseChips;
@@ -60,6 +77,7 @@ public class ScoringContext {
         this.gameState = gameState;
         this.preview = preview;
         this.playedCards = playedCards == null ? List.of() : List.copyOf(playedCards);
+        this.scoringCards = scoringCards == null ? List.of() : List.copyOf(scoringCards);
     }
 
     // Adds chips.
@@ -82,6 +100,22 @@ public class ScoringContext {
         double previous = mult;
         mult += amount;
         System.out.printf("[SCORING] Mult %.2f -> %.2f (%+.2f)%n", previous, mult, amount);
+    }
+
+    // Adds Joker multiplier while enforcing a per-context contribution cap.
+    public void addJokerMultCapped(Joker joker, double amount, double cap) {
+        if (joker == null) {
+            throw new IllegalArgumentException("Joker cannot be null");
+        }
+        if (amount < 0 || cap < 0) {
+            throw new IllegalArgumentException("Joker multiplier and cap must be non-negative");
+        }
+        double alreadyAdded = cappedJokerMult.getOrDefault(joker, 0.0);
+        double added = Math.min(amount, Math.max(0, cap - alreadyAdded));
+        if (added > 0) {
+            cappedJokerMult.put(joker, alreadyAdded + added);
+            addMult(added);
+        }
     }
 
     // Subtracts Mult from the current score calculation, clamped at zero.
@@ -182,6 +216,8 @@ public class ScoringContext {
     public PokerHand getHandType() { return handType; }
     // Returns the played cards.
     public List<Card> getPlayedCards() { return playedCards; }
+    // Returns the cards contributing to the evaluated poker hand.
+    public List<Card> getScoringCards() { return scoringCards; }
 
     // Returns the jokers.
     public List<Joker> getJokers(){

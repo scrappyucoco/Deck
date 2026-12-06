@@ -1,206 +1,131 @@
 <div align="center">
 
-# 🃏 Deck — A Balatro-Inspired Deckbuilder
+# Decked Out
 
 [![Java](https://img.shields.io/badge/Java-21-orange?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![JavaFX](https://img.shields.io/badge/JavaFX-21-blue?style=for-the-badge&logo=java&logoColor=white)](https://openjfx.io/)
-[![Course](https://img.shields.io/badge/CIT_240-Object_Oriented_Programming-purple?style=for-the-badge)](https://www.wvsu.edu.ph/)
-[![Status](https://img.shields.io/badge/Status-Work--In--Progress-yellow?style=for-the-badge)]()
-<!-- [![Status](https://img.shields.io/badge/Status-Completed-success?style=for-the-badge)]() -->
+[![Status](https://img.shields.io/badge/Status-Released-brightgreen?style=for-the-badge)]()
 
-*A single-player roguelike deckbuilder combining poker hand evaluation algebra, a java engine, and an interactive gameplay.*
+A single-player poker roguelike built with Java 21 and JavaFX 21.
 
 </div>
 
 ---
 
-## Overview
+## Release
 
-**Deck** is a tactical card battler inspired by modern roguelikes like *Balatro*. It blends traditional poker hand evaluation with deep object-oriented system design, challenging players to survive **8 Antes** of escalating score targets ranging from Small Blinds up to the final Showdown Boss Trial along with some unique twists.
+Decked Out is marked as released. This repository contains the application source and
+assets; use the setup instructions below to build and run it.
 
-### Core Gameplay Pillars
-1. **4-Stage Scoring Engine:** Calculates points via $\text{Score} = \text{Chips} \times \text{Mult}$. Evaluates played cards, held card passives (Steel/Gold), and left-to-right Joker multipliers in strict sequential order.
-2. **Socket Equipment Engine:** Equip up to 3 Jokers, each featuring **2 Item Sockets** (6 total sockets). Socketable items dynamically retrigger, double, or amplify parent Joker effects.
-3. **Monologue Narrative Trials:** Post-round dialogue minigames where players debate existential prompts using sentence fragment blocks. Correct logical alignment grants high-tier rewards; failure incurs penalties.
-4. **Custom CSS & Pixel Art UI:** Polished JavaFX interface powered by external CSS stylesheets (`resources/assets/`) and crisp 8x pixel art assets.
+## About
 
----
+Build poker hands, score them with cards and equipment, and progress through
+eight antes of increasing score targets. Between rounds, use the shop and
+pre-round events to prepare for the next hand.
 
-## Project Architecture & OOP Design
+### Gameplay
 
-The codebase strictly adheres to core Object-Oriented Programming principles to maintain modularity and clean separation of concerns:
+- **Hand scoring:** Score is calculated as `Chips × Mult`. The scoring pipeline
+  evaluates hand effects, played cards, held-card effects, and Jokers with
+  socketed Items.
+- **Equipment:** Own up to three Jokers. Each Joker can hold up to two Items;
+  the run also supports Tarot cards and additional Items in the inventory.
+- **Card effects:** Enchantments can change chip values, multipliers, cash, or
+  how a card participates in scoring.
+- **Occurrences:** Choose one of two event offers before a round. Some resolve
+  immediately; others present an interactive choice with rewards or penalties.
+- **Run progression:** Meet each ante's score target to advance through the run.
 
-- **Encapsulation:** Domain models (`Card`, `GameState`, `ScoringContext`) guard internal state behind strict mutator validations.
-- **Inheritance:** Base superclasses (`Joker`, `Item`, `Occurrence`) establish shared properties while concrete subclasses override unique behavior.
-- **Polymorphism:** The 4-stage evaluation engine calls `evaluate(ScoringContext ctx)` on `Scorable` interfaces without needing to know concrete runtime types.
-- **Decorator & Strategy Patterns:** Socket items wrap around parent Jokers to modify execution count and multipliers dynamically; poker hand parsers apply runtime evaluation strategies.
+## Code Structure
 
----
+- `model` contains cards, the run deck, poker hands, enchantments, and
+  `GameState`.
+- `engine` evaluates poker hands and runs the scoring pipeline. `ScoringEngine`
+  handles live scoring; `BasePokerEngine` provides score previews.
+- `equipment` contains Jokers, socketable Items, Tarot cards, and shop actions.
+- `occurrences` contains the pre-round event contract and its implementations.
+- `views` contains the JavaFX game screen, dialogs, and card/equipment nodes.
+- `AppLauncher` starts JavaFX and creates the game view.
 
-## 📁 Repository & Package Structure
+## Project Layout
 
 ```text
-Deck/
-├── src/
-│   ├── module-info.java
-│   └── com/game/deck/
-│       ├── AppLauncher.java         # JavaFX UI Entry Point
-│       ├── ConsoleTestRunner.java    # Headless Logic Debugger
-│       ├── model/                   # Card, Deck, GameState, ScoringContext, PokerHand
-│       ├── equipment/               # Joker, Item, 11 Concrete Socket Items
-│       ├── engine/                  # ScoringEngine, PokerEvaluator, GameLoop
-│       ├── occurrences/             # Occurrence, MonologueTrial, RandomEvents
-│       ├── shop/                    # ShopManager, TarotCard, TomeOfMastery
-│       └── views/                   # CardNode, GameScene, UI Controllers
-└── resources/assets/
-    ├── cards/                       # 52 Playing Card Textures (e.g., spades_ace.png)
-    ├── enhancements/                # Card Frame Overlays (bonus_shield.png, etc.)
-    ├── jokers/                      # Joker Artwork Tiles
-    ├── items/                       # Socket Item Badges (11 Items)
-    └── ui/                          # External CSS Stylesheets (theme.css, cards.css)
-
+src/
+├── module-info.java
+└── com/game/deck/
+    ├── AppLauncher.java
+    ├── engine/
+    ├── equipment/
+    ├── exception/
+    ├── model/
+    ├── occurrences/
+    └── views/
+resources/assets/
+├── cards/
+├── chips/
+├── items/
+├── jokers/
+├── tarotCards/
+├── ui/
+├── cards.css
+└── theme.css
 ```
 
-> **Note on `com.game.deck.equipment`:** Both `Joker` and `Item` live in this package to model their tight composition/decorator relationship and prevent circular package imports.
+## Requirements
 
----
+- JDK 21
+- JavaFX 21 modules: `javafx.controls` and `javafx.graphics`
 
-## Setup & Installation Instructions for Collaborators
+JavaFX is not part of every JDK distribution. Use a JavaFX-enabled JDK or
+download the JavaFX 21 SDK and configure its `lib` directory on the module path.
 
-### 1. Prerequisite: Download JDK 21 with JavaFX Included
+## Run from Eclipse
 
-To avoid configuring complex `--module-path` or `--add-modules` VM options, **all developers and reviewers MUST use a JDK that pre-bundles JavaFX**:
+1. Import the repository as an existing Eclipse project.
+2. Set the project JRE to Java 21.
+3. Make the JavaFX 21 modules available to the project. If JavaFX is not bundled
+   with the selected JDK, add the JavaFX SDK libraries to the module path.
+4. Run `src/com/game/deck/AppLauncher.java` as a Java application.
 
-* **Option A (Recommended):** [BellSoft Liberica JDK 21 Full](https://bell-sw.com/pages/downloads/). *(Select the **"Full JDK"** download variant)*.
-* **Option B:** [Azul Zulu JDK 21 with JavaFX](https://www.azul.com/downloads/).
+The Eclipse project already includes `resources` as a source folder and outputs
+its assets to `bin/assets`.
 
-> ⚠️ **Important:** Standard Oracle OpenJDK does **NOT** include JavaFX out of the box. Installing Liberica JDK 21 Full or Zulu FX ensures JavaFX runs natively without manual module configurations.
+## Compile and Run from a Terminal
 
----
+Set `PATH_TO_FX` to the `lib` directory of the JavaFX 21 SDK.
 
-### 2. Setting Up in Eclipse IDE (I Recommend you all use Eclipse IDE)
-
-1. **Clone the Repository**:
-```bash
-cd C:\Users\**YourUsername**\Documents
-git clone https://github.com/scrappyucoco/Deck.git
-
-```
-
-
-2. **Import into Eclipse**:
-* Open Eclipse $\rightarrow$ **File** $\rightarrow$ **Import...**
-* Select **Existing Projects into Workspace** $\rightarrow$ browse to the cloned `Deck` folder(Documents) $\rightarrow$ **Finish**.
-
-
-3. **Configure JRE in Eclipse**:
-* Go to Window $\rightarrow$ Preferences (or Eclipse $\rightarrow$ Settings on macOS).
-* Navigate to Java $\rightarrow$ Installed JREs.
-* Click Add... $\rightarrow$ select Standard VM $\rightarrow$ Next.
-* Click Directory... and locate your installed Liberica JDK 21 Full or Zulu JDK 21 FX folder $\rightarrow$ click Finish and check it as default.
-
-
-4. **Set Project JDK**:
-* Right-click the project in Package Explorer $\rightarrow$ **Properties** $\rightarrow$ **Java Build Path**.
-* Under the **Libraries** tab, select **JRE System Library** $\rightarrow$ click **Edit...**.
-* Choose **Alternate JRE** and point it to your installed **Liberica JDK 21 Full** (or Zulu JDK 21 FX).
-
-
-5. **Mark `resources` as a Resource Folder** *(Crucial for CSS and Image loading!)*:
-* Still in **Java Build Path**, go to the **Source** tab.
-* Click **Add Folder...** on the right $\rightarrow$ check the box for `resources` $\rightarrow$ click **OK**.
-* Click **Apply and Close**.
-* If assets were added outside Eclipse, right-click the project and choose
-  **Refresh** (or press **F5**) before running **Project $\rightarrow$ Clean**.
-
-
-
----
-
-### 3. Running the Project
-
-* **To Run the GUI App**:
-* Right-click `src/com/game/deck/AppLauncher.java` $\rightarrow$ **Run As** $\rightarrow$ **Java Application**.
-
-
-* **To Run the Headless Engine Test Harness**:
-* Right-click `src/com/game/deck/ConsoleTestRunner.java` $\rightarrow$ **Run As** $\rightarrow$ **Java Application**.
-
-
-
----
-
-### 4. Building the Executable JAR (`Deck.jar`)
-
-#### Via Eclipse:
-
-1. Go to **File** $\rightarrow$ **Export...** $\rightarrow$ **Java** $\rightarrow$ **Runnable JAR file**.
-2. Select Launch Configuration: `AppLauncher - Deck`.
-3. Set export destination (e.g., your Desktop).
-4. Select **Extract required libraries into generated JAR** $\rightarrow$ Click **Finish**.
-
-#### Via Terminal:
+### Linux or macOS
 
 ```bash
-# Compile source files into bin/
-javac -d bin --module-source-path src $(find src -name "*.java")
-
-# Copy every resource, including resources/assets/jokers/, into Eclipse's bin output
+export PATH_TO_FX="/path/to/javafx-sdk-21/lib"
 mkdir -p bin/assets
-cp -r resources/assets/. bin/assets/
-
-# Create runnable JAR
-jar --create --file Deck.jar --main-class com.game.deck.AppLauncher -C bin .
-
-# Test run
-java -jar Deck.jar
-
+javac --module-path "$PATH_TO_FX" -d bin $(find src -name '*.java')
+cp -R resources/assets/. bin/assets/
+java --module-path "bin:$PATH_TO_FX" \
+  --module com.game.deck/com.game.deck.AppLauncher
 ```
 
-#### Packaging `Deck.jar` as a Windows `.exe`
-
-To package the runnable `Deck.jar` as a Windows installer, install **Liberica JDK 21 Full** or **Liberica JDK 21 FX**. These distributions include JavaFX, and the JDK includes the `jpackage` tool used below. Run the command from the project directory:
+### Windows PowerShell
 
 ```powershell
-# Create an input directory containing the runnable JAR
-New-Item -ItemType Directory -Force dist | Out-Null
-Copy-Item Deck.jar dist/
-
-# Build the Windows installer and place it in output/
-jpackage --type exe `
-  --name DeckGame `
-  --input dist `
-  --main-jar Deck.jar `
-  --main-class com.game.deck.AppLauncher `
-  --dest output
+$env:PATH_TO_FX = 'C:\javafx-sdk-21\lib'
+New-Item -ItemType Directory -Force bin\assets | Out-Null
+$javaFiles = Get-ChildItem src -Recurse -Filter *.java | ForEach-Object { $_.FullName }
+javac --module-path $env:PATH_TO_FX -d bin $javaFiles
+Copy-Item resources\assets\* bin\assets -Recurse -Force
+java --module-path "bin;$env:PATH_TO_FX" `
+  --module com.game.deck/com.game.deck.AppLauncher
 ```
 
-The generated installer will be placed in `output/`. If JavaFX is not included in the JAR, add the JavaFX modules and the `lib` directory from the Liberica JDK installation:
+Copying `resources/assets` to `bin/assets` makes the runtime resources available
+at their classpath paths, such as `assets/cards/spade_A.png`.
 
-```powershell
+## Asset Names
 
-C:\jdk21\bin\jpackage --type app-image --name "BalatroDeckGame" --app-version "1.0.0" --input C:\build --main-jar 28.jar --main-class com.game.deck.AppLauncher --dest C:\dist_win
-
-```
-
-Use the first command when the JAR already contains the application's dependencies. Use the second command when JavaFX is available as separate modules in the Liberica JDK installation.
-
----
-
-## Asset Naming Conventions
-
-When contributing new graphics or custom styles to `resources/assets/`, please follow these exact naming patterns:
-
-* **Cards (`resources/assets/cards/`)**: `{suit}_{rank}.png` (e.g., `spade_A.png`, `heart_K.png`, `diamond_10.png`, `club_2.png`).
-* **Jokers (`resources/assets/jokers/`)**: use the asset filename stem passed to `Joker` (for example, `joker_1` resolves to `joker_1.png`).
-* **Items (`resources/assets/items/`)**: `{tier}_{name}.png` (e.g., `gem_polished.png`, `mirror_shattered.png`, `relic_ego.png`).
-* **UI Styles (`resources/assets/`)**: Modify `theme.css` for table backgrounds and buttons; modify `cards.css` for card frames and selection glows.
-
----
-
-## 🤝 Contribution Guidelines
-
-1. Pull the latest changes from `main` before starting new feature work (`git pull origin main`).
-2. Do **not** commit compiled `.class` files or the `bin/` folder (already handled by `.gitignore`).
-3. Keep backend logic strictly isolated in `engine/` or `equipment/`, separated from JavaFX UI code in `views/`.
-4. Refer to the project documentation and workflow guidelines via the [Collaboration & Workflow Wiki/Docs](https://docs.google.com/document/d/1JbXFVtgIU0BfoM6Q8dCaDsQ9rexq2SIlM1eUp8O-u2c/edit?usp=sharing).
+- **Playing cards:** `{suit}_{rank}.png`, for example `spade_A.png` or
+  `club_10.png`. Suits are `club`, `diamond`, `heart`, and `spade`.
+- **Jokers, Items, and Tarot cards:** use the asset filename stem configured by
+  the corresponding equipment class. Assets live under `jokers/`, `items/`, and
+  `tarotCards/`.
+- **Stylesheets:** `theme.css` contains general UI styles; `cards.css` contains
+  card styles.

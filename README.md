@@ -14,7 +14,7 @@ A single-player poker roguelike built with Java 21 and JavaFX 21.
 
 ## Release
 
-Decked Out is marked as released. This repository contains the application source and
+This repository contains the application source and
 assets; use the setup instructions below to build and run it.
 
 ## About
@@ -72,7 +72,6 @@ resources/assets/
 ├── items/
 ├── jokers/
 ├── tarotCards/
-├── ui/
 ├── cards.css
 └── theme.css
 ```

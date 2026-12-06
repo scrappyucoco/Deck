@@ -6,6 +6,7 @@ import com.game.deck.views.GameView;
 import javafx.application.Application;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Region;
@@ -25,6 +26,16 @@ public class AppLauncher extends Application {
     public void start(Stage primaryStage) {
         // [APPLICATION COMPOSITION]
         primaryStage.setTitle("Decked Out");
+        URL iconUrl = AppLauncher.class.getResource("/assets/chips/Red_Side.png");
+        if (iconUrl == null) {
+            throw new IllegalStateException("Could not locate application icon: assets/chips/Red_Side.png");
+        }
+        Image icon = new Image(iconUrl.toExternalForm());
+        if (icon.isError()) {
+            throw new IllegalStateException("Could not load application icon: assets/chips/Red_Side.png",
+                    icon.getException());
+        }
+        primaryStage.getIcons().add(icon);
 
         Rectangle2D bounds = Screen.getPrimary().getVisualBounds();
         double initialWidth = Math.min(1280,

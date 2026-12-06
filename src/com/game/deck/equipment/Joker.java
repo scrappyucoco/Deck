@@ -26,7 +26,9 @@ public abstract class Joker {
             FourFingers::new,
             RoyaltyJoker::new,
             AstrologerJoker::new,
-            QuadSquadJoker::new
+            QuadSquadJoker::new,
+            ZanyJoker::new,
+            MysticSummit::new
     );
     private static final Random SHOP_RANDOM = new Random();
 

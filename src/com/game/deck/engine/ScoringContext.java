@@ -236,6 +236,11 @@ public class ScoringContext {
         return !playedCards.isEmpty() && countPlayedCards(rank) == playedCards.size();
     }
 
+    // Returns whether there are no discards remaining.
+    public boolean hasNoDiscardsRemaining() {
+        return gameState != null && gameState.getDiscardsRemaining() == 0;
+    }
+
     // Returns the base chips.
     public long getBaseChips() { return baseChips; }
     // Returns the base mult.

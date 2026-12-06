@@ -1,0 +1,94 @@
+@startuml
+title Decked Out - Equipment and Shop Hierarchy
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+package "com.game.deck.equipment" {
+  abstract class Joker {
+    -name, description : String
+    -sockets : List<Item>
+    -assetPath : String
+    +socketItem(item) : boolean
+    +unSocketItem(item) : boolean
+    +evaluate(context)
+    +preview(context)
+    +modifyHand(context)
+    +createShopOffers(count) : List<Joker>
+  }
+
+  abstract class Item {
+    -name, description : String
+    -rarity : ItemRarity
+    -consumable : boolean
+    +onJokerTrigger(context) {abstract}
+    +getTriggerMultiplier() : int
+    +createShopOffers(count) : List<Item>
+  }
+
+  enum ItemRarity {
+    COMMON; UNCOMMON; RARE
+  }
+
+  enum ItemEffect <<concept>> {
+    Socketed Item effect
+  }
+
+  abstract class TarotCards {
+    -name, description : String
+    -maxTargetCards : int
+    +use(state, selectedCards)
+    #applyEffect(state, selectedCards)
+    +createShopOffers(count) : List<TarotCards>
+  }
+
+  class Shop {
+    +purchaseJoker(state, joker)
+    +purchaseTarotCard(state, tarot)
+    +purchaseItem(state, item)
+  }
+
+  Joker o-- "0..2" Item : sockets
+  Item --> ItemRarity
+
+  class RationalistJoker
+  class GreedyJoker
+  class FourFingers
+  class RoyaltyJoker
+  class AstrologerJoker
+  class QuadSquadJoker
+  class ZanyJoker
+  class MysticSummit
+  Joker <|-- RationalistJoker
+  Joker <|-- GreedyJoker
+  Joker <|-- FourFingers
+  Joker <|-- RoyaltyJoker
+  Joker <|-- AstrologerJoker
+  Joker <|-- QuadSquadJoker
+  Joker <|-- ZanyJoker
+  Joker <|-- MysticSummit
+
+  class EgoRelic
+  class PolishedGem
+  class ShatteredTablet
+  Item <|-- EgoRelic
+  Item <|-- PolishedGem
+  Item <|-- ShatteredTablet
+
+  class StrengthCard
+  class WeaknessCard
+  class WheelOfFortuneCard
+  class Star
+  class StarCard
+  TarotCards <|-- StrengthCard
+  TarotCards <|-- WeaknessCard
+  TarotCards <|-- WheelOfFortuneCard
+  TarotCards <|-- Star
+  Star <|-- StarCard
+}
+
+Joker ..> ScoringContext
+Item ..> ScoringContext
+TarotCards ..> Card
+TarotCards ..> GameState
+Shop ..> GameState
+@enduml

@@ -1,0 +1,101 @@
+@startuml
+title Decked Out - Whole Project Package Overview
+left to right direction
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+package "com.game.deck" <<Application>> {
+  class AppLauncher
+  class InvalidGameActionException
+}
+
+package "model" {
+  class GameState
+  class Deck
+  class Card
+  enum Suit
+  enum Rank
+  enum Enchantment
+  enum PokerHand
+}
+
+package "engine" {
+  class PokerEvaluator
+  class ScoringEngine
+  class ScoringContext
+  class BasePokerEngine
+}
+
+package "equipment" {
+  abstract class Joker
+  abstract class Item
+  abstract class TarotCards
+  class Shop
+  enum ItemRarity
+  Joker <|-- RationalistJoker
+  Joker <|-- GreedyJoker
+  Joker <|-- FourFingers
+  Joker <|-- RoyaltyJoker
+  Joker <|-- AstrologerJoker
+  Joker <|-- QuadSquadJoker
+  Joker <|-- ZanyJoker
+  Joker <|-- MysticSummit
+  Item <|-- EgoRelic
+  Item <|-- PolishedGem
+  Item <|-- ShatteredTablet
+  TarotCards <|-- StrengthCard
+  TarotCards <|-- WeaknessCard
+  TarotCards <|-- WheelOfFortuneCard
+  TarotCards <|-- Star
+  Star <|-- StarCard
+}
+
+package "occurrences" {
+  abstract class Occurrence
+  Occurrence <|-- MonologueTrial
+  Occurrence <|-- CashWindfallOccurrence
+  Occurrence <|-- PerfectShotOccurrence
+  Occurrence <|-- OverworkedGeniusOccurrence
+  Occurrence <|-- AbsurdistToyBoxOccurrence
+  Occurrence <|-- QuantumBoxOccurrence
+  Occurrence <|-- KingOfJunkOccurrence
+  Occurrence <|-- GildedMirrorOccurrence
+  Occurrence <|-- RandomEvent
+}
+
+package "views" {
+  class GameView
+  class CardNode
+  class JokerNode
+  class ItemNode
+  class TarotNode
+  class OccurrenceSelectionView
+  class RoundSummaryView
+  class GameOverPopup
+  class GamePopup
+  class GameAlert
+}
+
+AppLauncher --> GameView : creates
+AppLauncher --> GameState : creates
+GameView --> GameState
+GameView --> ScoringEngine
+GameView --> BasePokerEngine
+GameView --> Shop
+GameState *-- Deck
+GameState o-- Card
+GameState o-- Joker
+GameState o-- TarotCards
+GameState o-- Item
+Deck o-- Card
+ScoringEngine --> PokerEvaluator
+ScoringEngine --> ScoringContext
+PokerEvaluator --> PokerHand
+PokerEvaluator --> Card
+ScoringContext --> GameState
+Joker o-- Item : socketed
+Shop ..> GameState
+Occurrence ..> GameState
+GameView o-- Occurrence
+@enduml

@@ -1,0 +1,97 @@
+@startuml
+title Decked Out - Model and Scoring Engine
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+package "com.game.deck.model" {
+  class Card implements Comparable<Card> {
+    -rank : Rank
+    -suit : Suit
+    -enchantment : Enchantment
+    -isDebuffed : boolean
+    +getChipValue() : int
+    +getAssetPath() : String
+    +get/set Rank/Suit/Enchantment
+  }
+
+  class Deck {
+    -masterDeck : List<Card>
+    -cards : List<Card>
+    -discardPile : List<Card>
+    +resetToStandardDeck()
+    +prepareForRound()
+    +draw(count) : List<Card>
+    +discard(cards)
+    +addCardToRun(card) : boolean
+    +removeCardFromRun(card) : boolean
+  }
+
+  class GameState {
+    -ante, handsRemaining, discardsRemaining : int
+    -cash : int
+    -currentScore, targetScore : long
+    -deck : Deck
+    -hand : List<Card>
+    -ownedJokers : List<Joker>
+    -ownedTarotCards : List<TarotCards>
+    -ownedItems : List<Item>
+    +startNewRun(), resetRun()
+    +startRound(), startNextRound(), endRound()
+    +playSelectedCards(), discardSelectedCards()
+    +addScore(), addCash(), spendCash()
+    +addJoker(), sellJoker(), socketItemToJoker()
+  }
+
+  enum Suit
+  enum Rank
+  enum Enchantment
+  enum PokerHand
+
+  Card --> Rank
+  Card --> Suit
+  Card --> Enchantment
+  Deck o-- Card
+  GameState *-- Deck
+  GameState o-- Card
+}
+
+package "com.game.deck.engine" {
+  class PokerEvaluator {
+    +evaluate(cards) : HandEvaluation
+    +evaluate(cards, jokers) : HandEvaluation
+  }
+
+  class ScoringEngine {
+    +{static} calculateScore(cards, held, jokers, state) : long
+  }
+
+  class ScoringContext {
+    -chips : long
+    -mult : double
+    -handType : PokerHand
+    -gameState : GameState
+    +addChips(), subtractChips()
+    +addMult(), multiplyMult()
+    +addCash(), deductCash()
+    +calculateTotal() : long
+  }
+
+  class BasePokerEngine {
+    +evaluateAndScore(cards) : ScoreResult
+    +evaluateAndScore(cards, state) : ScoreResult
+  }
+
+  PokerEvaluator ..> PokerHand
+  PokerEvaluator ..> Card
+  ScoringEngine --> PokerEvaluator
+  ScoringEngine --> ScoringContext
+  ScoringContext --> PokerHand
+  ScoringContext --> GameState
+  BasePokerEngine --> PokerEvaluator
+  BasePokerEngine --> ScoringContext
+}
+
+GameState o-- Joker
+GameState o-- TarotCards
+GameState o-- Item
+@enduml

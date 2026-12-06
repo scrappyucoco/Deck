@@ -1,0 +1,52 @@
+@startuml
+title Decked Out - JavaFX View and UI Composition
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+package "com.game.deck.views" {
+  class GameView extends BorderPane {
+    -gameState : GameState
+    -gamePopup : GamePopup
+    -activeCardNodes : List<CardNode>
+    +refreshUI()
+  }
+
+  class CardNode extends StackPane {
+    -card : Card
+    -selected : boolean
+    +toggleSelection()
+    +setSelected()
+  }
+  class JokerNode extends StackPane {
+    -joker : Joker
+    +attachUnequip()
+  }
+  class ItemNode extends ImageView {
+    -item : Item
+  }
+  class TarotNode extends StackPane {
+    -tarotCard : TarotCards
+  }
+  class OccurrenceSelectionView extends StackPane
+  class RoundSummaryView extends StackPane
+  class GameOverPopup extends StackPane
+  class GamePopup
+  class GameAlert
+}
+
+AppLauncher --> GameView
+GameView *-- CardNode
+GameView *-- JokerNode
+GameView *-- ItemNode
+GameView *-- TarotNode
+GameView *-- OccurrenceSelectionView
+GameView *-- RoundSummaryView
+GameView *-- GameOverPopup
+GameView --> GamePopup
+CardNode --> Card
+JokerNode --> Joker
+ItemNode --> Item
+TarotNode --> TarotCards
+OccurrenceSelectionView ..> Occurrence
+GameView --> GameState
+@enduml

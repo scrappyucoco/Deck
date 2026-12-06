@@ -1,0 +1,45 @@
+@startuml
+title Decked Out - Pre-Round Occurrences
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+package "com.game.deck.occurrences" {
+  abstract class Occurrence {
+    -title : String
+    -description : String
+    +execute(state) {abstract}
+    +onPass(state) {abstract}
+    +onFail(state) {abstract}
+    +isInteractive() : boolean
+    +createView(state, onComplete) : Node
+    +createRandomOffers(count) : List<Occurrence>
+  }
+
+  class MonologueTrial {
+    +execute(state)
+    +createView(state, onComplete) : Node
+  }
+  class CashWindfallOccurrence
+  class PerfectShotOccurrence
+  class OverworkedGeniusOccurrence
+  class AbsurdistToyBoxOccurrence
+  class QuantumBoxOccurrence
+  class KingOfJunkOccurrence
+  class GildedMirrorOccurrence
+  class RandomEvent
+
+  Occurrence <|-- MonologueTrial
+  Occurrence <|-- CashWindfallOccurrence
+  Occurrence <|-- PerfectShotOccurrence
+  Occurrence <|-- OverworkedGeniusOccurrence
+  Occurrence <|-- AbsurdistToyBoxOccurrence
+  Occurrence <|-- QuantumBoxOccurrence
+  Occurrence <|-- KingOfJunkOccurrence
+  Occurrence <|-- GildedMirrorOccurrence
+  Occurrence <|-- RandomEvent
+}
+
+MonologueTrial ..> Joker
+OccurrenceSelectionView ..> Occurrence
+Occurrence ..> GameState
+@enduml

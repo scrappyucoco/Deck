@@ -62,7 +62,7 @@ public class GameState {
 
     public void startNewRun() {
         this.ante = 1;
-        this.cash = 400;
+        this.cash = 4;
         this.baseChipsModifier = 0;
         this.baseMultModifier = 0;
         this.inSpecialChallenge = false;

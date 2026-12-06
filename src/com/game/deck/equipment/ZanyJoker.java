@@ -13,7 +13,7 @@ public class ZanyJoker extends Joker {
     public ZanyJoker() {
         // [TWEAK SCORE VALUES HERE]
         // (name, description, assetName, shopCost, sellValue).
-        super("Zany Joker", "+12 Mult when played hand contains a Three of a Kind", "joker_2", 5, 4);
+        super("Zany Joker", "+12 Mult when played hand contains a Three of a Kind", "zany", 5, 4);
     }
 
     //[JOKER ABILITIES HERE]

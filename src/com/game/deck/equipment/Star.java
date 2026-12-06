@@ -10,7 +10,7 @@ public class Star extends TarotCards{
     // Creates a Star item.
     public Star(){
         super("The Star", "Transform up to 3 Cards into a Diamond Suit",
-                "star_placeholder", 5, 4, MAX_NUMBER_CARDS);
+                "thestar", 5, 4, MAX_NUMBER_CARDS);
     }
 
     @Override 

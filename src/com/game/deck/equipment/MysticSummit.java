@@ -6,7 +6,7 @@ public class MysticSummit extends Joker {
     // Creates a Mystic Summit.
     public MysticSummit() {
         // [TWEAK SCORE VALUES HERE]
-        super("Mystic Summit", "+15 Mult when there are no discards remaining", "joker_2", 10, 4);
+        super("Mystic Summit", "+15 Mult when there are no discards remaining", "mystic", 10, 4);
     }
 
     //[JOKER ABILITIES HERE]

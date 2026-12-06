@@ -11,7 +11,7 @@ public class WheelOfFortuneCard extends TarotCards{
     private final Random rand = new Random();
     
     public WheelOfFortuneCard(){
-        super("The Wheel of Fortune", "Each selected card has a 3 in 5 chance to gain a random Enchantment", "star_placeholder", 7, 6);
+        super("The Wheel of Fortune", "Each selected card has a 3 in 5 chance to gain a random Enchantment", "wheeloffortune", 7, 6);
     }
 
     @Override 

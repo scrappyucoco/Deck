@@ -11,7 +11,7 @@ public class WeaknessCard extends TarotCards{
     private final int MAX_NUMBER_CARDS = 2;
     
     public WeaknessCard(){
-        super("Weakness", "Decrease the rank of 2 Cards", "star_placeholder", 4, 3);
+        super("Weakness", "Decrease the rank of 2 Cards", "weakness", 4, 3);
     }
 
     private Rank decreaseRank(Rank rank){

@@ -9,7 +9,7 @@ public class StrengthCard extends TarotCards{
     private final int MAX_NUMBER_CARDS = 2;
     // Creates a Strength Tarot card.
     public StrengthCard(){
-        super("Strength", "Increase the rank of 2 Cards", "star_placeholder", 4, 3);
+        super("Strength", "Increase the rank of 2 Cards", "strength", 4, 3);
     }
 
     private Rank increaseRank(Rank rank){

@@ -1,10 +1,5 @@
 package com.game.deck.views;
 
-/**
- * Contains the TarotNode source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
-
 import com.game.deck.equipment.TarotCards;
 
 import javafx.geometry.Pos;
@@ -22,9 +17,6 @@ import java.io.InputStream;
 import java.net.URL;
 import java.util.Objects;
 
-/**
- * View for a shop-offered or owned Tarot consumable.
- */
 public class TarotNode extends StackPane {
     public static final double CARD_WIDTH = 198.0;
     public static final double CARD_HEIGHT = 277.2;
@@ -32,17 +24,16 @@ public class TarotNode extends StackPane {
     private final TarotCards tarotCard;
     private final Button sellButton;
 
-    // Creates a Tarot card view.
     public TarotNode(TarotCards tarotCard) {
         this(tarotCard, null, null);
     }
 
-    // Creates a Tarot card view.
     public TarotNode(TarotCards tarotCard, Runnable useAction, Runnable sellAction) {
         this.tarotCard = Objects.requireNonNull(tarotCard, "tarotCard");
         setMinSize(CARD_WIDTH, CARD_HEIGHT);
         setPrefSize(CARD_WIDTH, CARD_HEIGHT);
         setMaxSize(CARD_WIDTH, CARD_HEIGHT);
+        // Image
         StackPane artwork = new StackPane();
         artwork.setMinSize(CARD_WIDTH, CARD_HEIGHT);
         artwork.setPrefSize(CARD_WIDTH, CARD_HEIGHT);
@@ -56,6 +47,7 @@ public class TarotNode extends StackPane {
         tooltip.getStyleClass().add("equipment-tooltip");
         Tooltip.install(this, tooltip);
 
+        // Image or text
         Image image = loadImage(tarotCard.getAssetPath());
         if (image != null) {
             ImageView imageView = new ImageView(image);
@@ -72,6 +64,7 @@ public class TarotNode extends StackPane {
             placeholder.setMaxWidth(90);
             artwork.getChildren().add(placeholder);
         }
+        // Label
         Label nameLabel = new Label(tarotCard.getName());
         nameLabel.getStyleClass().add("equipment-name");
         if (sellAction != null || useAction != null) {
@@ -81,8 +74,7 @@ public class TarotNode extends StackPane {
         StackPane.setAlignment(nameLabel, Pos.BOTTOM_CENTER);
         artwork.getChildren().add(nameLabel);
 
-        
-
+        // Button
         sellButton = new Button("Sell");
         sellButton.getStyleClass().add("btn-sell");
         sellButton.setVisible(false);
@@ -95,6 +87,7 @@ public class TarotNode extends StackPane {
         });
         StackPane.setAlignment(sellButton, Pos.TOP_RIGHT);
 
+        // Button
         if (useAction != null) {
             Button useButton = new Button("Use");
             useButton.getStyleClass().add("btn-use");
@@ -121,7 +114,6 @@ public class TarotNode extends StackPane {
         }
     }
 
-    // Returns the Tarot card represented by this view.
     public TarotCards getTarotCard() {
         return tarotCard;
     }

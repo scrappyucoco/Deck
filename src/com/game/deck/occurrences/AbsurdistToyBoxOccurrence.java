@@ -13,10 +13,6 @@ import javafx.scene.layout.VBox;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * A mechanical jester toy box rewards gentle handling and gambles on a hard
- * smack.
- */
 public class AbsurdistToyBoxOccurrence extends Occurrence {
     private static final String GENTLE_DIALOGUE =
             "The box purrs happily and spits out a fresh Tarot card along with extra discard momentum.";
@@ -52,6 +48,7 @@ public class AbsurdistToyBoxOccurrence extends Occurrence {
 
     @Override
     public Node createView(GameState state, Runnable onComplete) {
+        // Panel
         VBox root = new VBox(14);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(32));
@@ -61,6 +58,7 @@ public class AbsurdistToyBoxOccurrence extends Occurrence {
         root.setMinHeight(450);
         root.getStyleClass().add("occurrence-trial");
 
+        // Label
         Label header = new Label("A SURPRISE IN THE TOY BOX");
         header.getStyleClass().add("occurrence-title");
         header.setStyle("-fx-text-fill: #ffd700;");
@@ -76,6 +74,7 @@ public class AbsurdistToyBoxOccurrence extends Occurrence {
         dialogue.setWrapText(true);
         dialogue.setMaxWidth(700);
 
+        // Buttons
         Button gentleButton = createChoiceButton("Pat Gently");
         Button smackButton = createChoiceButton("Smack Hard!");
         Button continueButton = new Button("Continue to Round");
@@ -84,6 +83,7 @@ public class AbsurdistToyBoxOccurrence extends Occurrence {
         continueButton.setVisible(false);
         continueButton.setManaged(false);
 
+        // Result
         Runnable finishChoice = () -> {
             gentleButton.setDisable(true);
             smackButton.setDisable(true);
@@ -113,6 +113,7 @@ public class AbsurdistToyBoxOccurrence extends Occurrence {
             }
         });
 
+        // Layout
         root.getChildren().addAll(
                 header, description, dialogue, gentleButton, smackButton, continueButton);
         return root;

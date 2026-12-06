@@ -1,18 +1,10 @@
 package com.game.deck.equipment;
 
-/**
- * Contains the Star source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
-
 import com.game.deck.model.GameState;
 import com.game.deck.model.Card;
 import com.game.deck.model.Rank;
 import java.util.List;
 
-/**
- * Represents the star in the game's model, engine, equipment, occurrence, or view layer.
- */
 public class StrengthCard extends TarotCards{
     private final int MAX_NUMBER_CARDS = 2;
     // Creates a Strength Tarot card.

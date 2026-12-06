@@ -12,8 +12,10 @@ import javafx.scene.text.TextAlignment;
 public final class RoundSummaryView extends StackPane {
     public RoundSummaryView(String title, String message, Runnable onDismiss, String... details) {
         Objects.requireNonNull(onDismiss, "onDismiss");
+        // Backdrop
         getStyleClass().add("round-summary-backdrop");
 
+        // Dialog
         StackPane dialog = new StackPane();
         dialog.prefWidthProperty().bind(widthProperty().multiply(0.504));
         dialog.maxWidthProperty().bind(widthProperty().multiply(0.504));
@@ -21,6 +23,7 @@ public final class RoundSummaryView extends StackPane {
         dialog.maxHeightProperty().bind(heightProperty().multiply(0.432));
         dialog.getStyleClass().add("round-summary-dialog");
 
+        // Labels
         VBox content = new VBox(12);
         content.setAlignment(Pos.CENTER);
         content.setPadding(new Insets(24));
@@ -36,6 +39,7 @@ public final class RoundSummaryView extends StackPane {
         summary.getStyleClass().add("round-summary-message");
         content.getChildren().addAll(heading, summary);
 
+        // Details
         for (String detail : details) {
             Label detailLabel = new Label(detail);
             detailLabel.setAlignment(Pos.CENTER);
@@ -44,6 +48,7 @@ public final class RoundSummaryView extends StackPane {
             content.getChildren().add(detailLabel);
         }
 
+        // Button
         Button closeButton = new Button("X");
         closeButton.getStyleClass().add("round-summary-close");
         closeButton.setOnAction(event -> onDismiss.run());

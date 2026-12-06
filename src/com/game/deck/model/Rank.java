@@ -1,14 +1,5 @@
 package com.game.deck.model;
 
-/**
- * Contains the Rank source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
-
-/*
- * Rank is the model registry for ordering, display labels, chip values, and
- * asset suffixes. Card, Deck, PokerEvaluator, and CardNode all consume it.
- */
 public enum Rank {
     // [CONFIG: TWEAK SCORE VALUES HERE]
     // Use NAME("display", sort value, base chips, asset suffix); face-card
@@ -39,22 +30,18 @@ public enum Rank {
         this.assetName = assetName;
     }
 
-    // Returns the display name.
     public String getDisplayName() {
         return displayName;
     }
 
-    // Returns the value.
     public int getValue() {
         return value;
     }
 
-    // Returns the base chips.
     public int getBaseChips() {
         return baseChips;
     }
 
-    // Returns the asset name.
     public String getAssetName() {
         return assetName;
     }

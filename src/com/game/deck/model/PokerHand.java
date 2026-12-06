@@ -1,7 +1,5 @@
 package com.game.deck.model;
 
-
-// PokerHand is the model reference.
 // PokerEvaluator selects and identifies a hand; scoring engines read its base chips/mult;
 
 public enum PokerHand {
@@ -33,14 +31,9 @@ public enum PokerHand {
     }
 
     // Change the per-level chip/multiplier increments here to tune progression.
-    // Returns the chips.
     public int getChips() { return baseChips + ((level - 1) * 15); }
-    // Returns the mult.
     public int getMult() { return baseMult + ((level - 1) * 2); }
-    // Increases the hand level.
     public void levelUp() { this.level++; }
-    // Returns the level.
     public int getLevel() { return level; }
-    // Returns the display name.
     public String getDisplayName() { return displayName; }
 }

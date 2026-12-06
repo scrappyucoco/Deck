@@ -14,12 +14,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-/**
- * PerfectShotOccurrence is a poker-rules quiz occurrence.
- * The player answers one multiple-choice question and earns a Greedy Joker
- * when the answer is correct. The view uses the same occurrence styling as
- * MonologueTrial and presents the question and feedback in dialogue boxes.
- */
 public class PerfectShotOccurrence extends Occurrence {
     private static final Random RANDOM = new Random();
 
@@ -70,9 +64,6 @@ public class PerfectShotOccurrence extends Occurrence {
     private final QuizQuestion question;
     private final List<String> choices;
 
-    /**
-     * Creates the occurrence with a random poker-rules question.
-     */
     public PerfectShotOccurrence() {
         this(randomQuestion());
     }
@@ -104,6 +95,7 @@ public class PerfectShotOccurrence extends Occurrence {
 
     @Override
     public Node createView(GameState state, Runnable onComplete) {
+        // Panel
         VBox root = new VBox(14);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(32));
@@ -113,6 +105,7 @@ public class PerfectShotOccurrence extends Occurrence {
         root.setMinHeight(450);
         root.getStyleClass().add("occurrence-trial");
 
+        // Label
         Label promptText = createDialogueText(question.getPrompt());
         VBox promptBox = createDialogueBox("THE DEALER", promptText);
         root.getChildren().add(promptBox);
@@ -123,20 +116,24 @@ public class PerfectShotOccurrence extends Occurrence {
         instruction.setMaxWidth(700);
         root.getChildren().add(instruction);
 
+        // Buttons
         VBox choicesBox = new VBox(8);
         choicesBox.setAlignment(Pos.CENTER);
         List<Button> choiceButtons = new ArrayList<>();
 
+        // Label
         Label feedbackLabel = createDialogueText("");
         VBox feedbackBox = createDialogueBox("RESULT", feedbackLabel);
         feedbackBox.setVisible(false);
         feedbackBox.setManaged(false);
 
+        // Button
         Button continueButton = new Button("Continue to Round");
         continueButton.getStyleClass().add("btn-primary");
         configureOccurrenceButton(continueButton);
         continueButton.setOnAction(event -> onComplete.run());
 
+        // Buttons
         for (String choice : choices) {
             Button choiceButton = new Button(choice);
             choiceButton.getStyleClass().add("occurrence-fragment");
@@ -197,6 +194,7 @@ public class PerfectShotOccurrence extends Occurrence {
 
     private void setFeedback(VBox feedbackBox, Label feedbackLabel,
             boolean correct, boolean rewardGranted) {
+        // Feedback
         feedbackBox.getStyleClass().removeAll(
                 "occurrence-dialogue-success", "occurrence-dialogue-failure");
         feedbackBox.getStyleClass().add(
@@ -212,11 +210,8 @@ public class PerfectShotOccurrence extends Occurrence {
         }
     }
 
-    /**
-     * Grants the Perfect Shot reward: one Greedy Joker.
-     *
-     * @return true when the Joker was added to a free slot
-     */
+    // Grants the Perfect Shot reward: one Greedy Joker.
+    // @return true when the Joker was added to a free slot
     public boolean claimReward(GameState state) {
         GreedyJoker reward = new GreedyJoker();
         boolean added = state.addJoker(reward);
@@ -236,37 +231,22 @@ public class PerfectShotOccurrence extends Occurrence {
         System.out.println("[PERFECT SHOT] Incorrect answer. No Joker reward granted.");
     }
 
-    /**
-     * Returns the prompt shown for this occurrence instance.
-     */
     public String getPromptQuestion() {
         return question.getPrompt();
     }
 
-    /**
-     * Returns the shuffled answer choices for this occurrence instance.
-     */
     public List<String> getChoices() {
         return choices;
     }
 
-    /**
-     * Returns the correct answer text for this occurrence instance.
-     */
     public String getCorrectAnswer() {
         return question.getCorrectAnswer();
     }
 
-    /**
-     * Returns the explanation shown after the player answers.
-     */
     public String getExplanation() {
         return question.getExplanation();
     }
 
-    /**
-     * Immutable quiz data for one Perfect Shot question.
-     */
     private static final class QuizQuestion {
         private final String prompt;
         private final List<String> choices;

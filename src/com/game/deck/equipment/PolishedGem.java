@@ -1,16 +1,11 @@
 package com.game.deck.equipment;
 
-/**
- * Contains the PolishedGem source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
-
 import com.game.deck.engine.ScoringContext;
 
-/*
- * PolishedGem is a concrete Item that adds flat chips on each Joker trigger.
- * It is reusable and demonstrates the standard Item extension pattern.
- */
+
+ // PolishedGem is a concrete Item that adds flat chips on each Joker trigger.
+ // It is reusable and demonstrates the standard Item extension pattern.
+
 public class PolishedGem extends Item {
     // Creates a Polished Gem.
     public PolishedGem() {

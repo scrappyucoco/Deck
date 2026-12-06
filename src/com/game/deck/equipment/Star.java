@@ -1,18 +1,10 @@
 package com.game.deck.equipment;
 
-/**
- * Contains the Star source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
-
 import com.game.deck.model.GameState;
 import com.game.deck.model.Card;
 import com.game.deck.model.Suit;
 import java.util.List;
 
-/**
- * Represents the star in the game's model, engine, equipment, occurrence, or view layer.
- */
 public class Star extends TarotCards{
     private static final int MAX_NUMBER_CARDS = 3;
     // Creates a Star item.

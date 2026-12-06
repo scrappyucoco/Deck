@@ -1,10 +1,5 @@
 package com.game.deck.views;
 
-/**
- * Contains the JokerNode source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
-
 import com.game.deck.equipment.Item;
 import com.game.deck.equipment.Joker;
 import java.io.File;
@@ -28,11 +23,6 @@ import javafx.scene.input.TransferMode;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-/*
- * JokerNode is the View representation of an owned or shop-offered Joker.
- * It renders the asset/name, exposes a click-to-sell control for owned Jokers,
- * and participates in JavaFX drag-and-drop ordering managed by GameView.
- */
 public class JokerNode extends StackPane {
     public static final double CARD_WIDTH = 198.0;
     public static final double CARD_HEIGHT = 277.2;
@@ -44,14 +34,12 @@ public class JokerNode extends StackPane {
     private final Map<Button, ImageView> socketNodes = new LinkedHashMap<>();
     private final VBox buttons = new VBox(3);
 
-    // Creates a Joker view.
     public JokerNode(Joker joker) {
         this(joker, null);
     }
 
-    // Creates a Joker view.
     public JokerNode(Joker joker, Runnable sellAction) {
-        // --- JOKER VISUAL CONSTRUCTION ---
+        // Joker
         this.joker = joker;
         setMinSize(CARD_WIDTH, CARD_HEIGHT);
         setPrefSize(CARD_WIDTH, CARD_HEIGHT);
@@ -65,6 +53,7 @@ public class JokerNode extends StackPane {
         Tooltip.install(this, tooltip);
         this.description = tooltip;
 
+        // Image or text
         Image image = loadImage(joker.getAssetPath());
         if (image == null) {
             image = loadImage(Joker.DEFAULT_ASSET_PATH);
@@ -84,6 +73,7 @@ public class JokerNode extends StackPane {
             getChildren().add(placeholder);
         }
 
+        // Label
         Label nameLabel = new Label(joker.getName());
         nameLabel.getStyleClass().add("equipment-name");
         if (sellAction != null) {
@@ -95,6 +85,7 @@ public class JokerNode extends StackPane {
         details.setMouseTransparent(true);
         getChildren().add(details);
 
+        // Sockets
         VBox socketGroup = new VBox();
         joker.getSockets().forEach((val) -> {
             ImageView socket = new ImageView();
@@ -103,7 +94,7 @@ public class JokerNode extends StackPane {
             socket.setPreserveRatio(true);
             socket.setSmooth(false);
             socketGroup.getChildren().add(socket);
-            
+
             Button unequip = new Button();
             unequip.getStyleClass().add("btn-unequip");
             unequip.setVisible(false);
@@ -118,6 +109,7 @@ public class JokerNode extends StackPane {
         getChildren().add(socketGroup);
         updateSockets();
 
+        // Button
         sellButton = new Button("Sell");
         sellButton.getStyleClass().add("btn-sell");
         sellButton.setVisible(false);
@@ -132,6 +124,7 @@ public class JokerNode extends StackPane {
         buttons.getChildren().addFirst(sellButton);
         getChildren().add(buttons);
 
+        // Card actions
         setOnMouseClicked(event -> {
             // Owned nodes expose sell controls; shop offers pass a null action.
             if (sellAction != null) {
@@ -164,7 +157,7 @@ public class JokerNode extends StackPane {
         String withSlash = relativePath.startsWith("/") ? relativePath : "/" + relativePath;
         String withoutSlash = relativePath.startsWith("/") ? relativePath.substring(1) : relativePath;
         try {
-            // --- CLASSPATH/JAR RESOLUTION ---
+            // Resources
             URL url = getClass().getResource(withSlash);
             if (url != null) {
                 Image image = new Image(url.toExternalForm());
@@ -181,7 +174,7 @@ public class JokerNode extends StackPane {
                 }
             }
 
-            // --- IDE/LOOSE RESOURCE RESOLUTION ---
+            // Resources
             // Eclipse may leave resources under resources/ instead of copying
             // them into bin/, so check project and application layouts.
             File applicationDirectory = getApplicationDirectory();
@@ -262,7 +255,6 @@ public class JokerNode extends StackPane {
         }
     }
 
-    // Returns the joker.
     public Joker getJoker() {
         return joker;
     }

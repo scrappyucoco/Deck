@@ -1,9 +1,5 @@
 package com.game.deck.equipment;
 
-/**
- * Contains the TarotCards source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
 
 import com.game.deck.model.GameState;
 import com.game.deck.model.Card;
@@ -17,10 +13,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.function.Supplier;
 
-/**
- * Base contract for Balatro-inspired Tarot consumables.
- * Concrete cards provide their own effect against the active run state.
- */
+
 public abstract class TarotCards {
     public static final String ASSET_DIRECTORY = "assets/tarotCards/";
     private static final List<Supplier<? extends TarotCards>> AVAILABLE_TAROT_FACTORIES = List.of(
@@ -44,25 +37,23 @@ public abstract class TarotCards {
     private int shopCost;
     private int sellValue;
 
-    /**
-     * Defines the display metadata shared by all Tarot cards.
-     * assetName is the filename stem under resources/assets/tarotCards/.
-     */
+
+    // Defines the display metadata shared by all Tarot cards.
+    // assetName is the filename stem under resources/assets/tarotCards/.
+
     protected TarotCards(String name, String description, String assetName) {
         this(name, description, assetName, DEFAULT_SHOP_COST, DEFAULT_SELL_VALUE,
                 DEFAULT_MAX_TARGET_CARDS);
     }
 
-    /**
-     * Defines display metadata and economy values with the default target limit.
-     */
+
+    // Defines display metadata and economy values with the default target limit.
     protected TarotCards(String name, String description, String assetName, int shopCost, int sellValue) {
         this(name, description, assetName, shopCost, sellValue, DEFAULT_MAX_TARGET_CARDS);
     }
 
-    /**
-     * Defines display metadata, economy values, and this card's target limit.
-     */
+    
+    // Defines display metadata, economy values, and this card's target limit.
     protected TarotCards(String name, String description, String assetName,
             int shopCost, int sellValue, int maxTargetCards) {
         this.name = name;
@@ -81,13 +72,11 @@ public abstract class TarotCards {
         this.maxTargetCards = maxTargetCards;
     }
 
-    /**
-     * Applies this Tarot card's effect to the active run.
-     * Target validation runs before applyEffect(), so an invalid selection
-     * throws without mutating the run or consuming this consumable.
-     *
-     * @throws InvalidGameActionException when the target selection is invalid
-     */
+    // Applies this Tarot card's effect to the active run.
+    // Target validation runs before applyEffect(), so an invalid selection
+    // throws without mutating the run or consuming this consumable.
+    // @throws InvalidGameActionException when the target selection is invalid
+    
     public final void use(GameState state, List<Card> selectedCards) throws InvalidGameActionException {
         System.out.println("[TAROT] " + name + " validating "
                 + (selectedCards == null ? 0 : selectedCards.size()) + " target(s).");
@@ -95,19 +84,15 @@ public abstract class TarotCards {
         applyEffect(state, selectedCards);
         System.out.println("[TAROT] " + name + " resolved successfully.");
     }
-
-    /**
-     * Applies this Tarot card's concrete effect after target validation.
-     *
-     * @throws InvalidGameActionException when a card-specific rule is violated
-     */
+    // Applies this Tarot card's concrete effect after target validation.
+    //
+    // @throws InvalidGameActionException when a card-specific rule is violated
     protected abstract void applyEffect(GameState state, List<Card> selectedCards)
             throws InvalidGameActionException;
 
-    /**
-     * Validates that the targets are non-null, unique, within this card's
-     * limit, and currently held in the player's hand.
-     */
+    // Validates that the targets are non-null, unique, within this card's
+    // limit, and currently held in the player's hand.
+
     private void validateTargets(GameState state, List<Card> selectedCards)
             throws InvalidGameActionException {
         if (state == null) {
@@ -133,18 +118,18 @@ public abstract class TarotCards {
         }
     }
 
-    /**
-     * Logs and builds a rejected-usage exception without mutating state.
-     */
+
+    //debugging helper to reject a target selection with a message and log it to the console.
+
     private InvalidGameActionException reject(String reason) {
         System.out.println("[TAROT] " + name + " rejected: " + reason);
         return new InvalidGameActionException(name + ": " + reason);
     }
 
-    /**
-     * Creates up to maxOffers distinct instances from the registered Tarot pool.
-     * An empty pool is valid until concrete Tarot cards are registered.
-     */
+
+    // Creates up to maxOffers distinct instances from the registered Tarot pool.
+    // An empty pool is valid until concrete Tarot cards are registered.
+
     public static List<TarotCards> createShopOffers(int maxOffers) {
         if (maxOffers < 1) {
             throw new IllegalArgumentException("The shop must request at least one offer.");
@@ -175,9 +160,7 @@ public abstract class TarotCards {
     public int getShopCost() { return shopCost; }
     // Returns the sell value.
     public int getSellValue() { return sellValue; }
-    /**
-     * Returns the maximum number of hand cards this Tarot can target.
-     */
+
     public int getMaxTargetCards() { return maxTargetCards; }
     // Returns the base shop cost.
     protected final int getBaseShopCost() { return baseShopCost; }

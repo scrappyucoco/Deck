@@ -1,10 +1,5 @@
 package com.game.deck.occurrences;
 
-/**
- * Contains the CashWindfallOccurrence source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
-
 import com.game.deck.model.GameState;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -14,23 +9,17 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Represents the cash windfall occurrence in the game's model, engine, equipment, occurrence, or view layer.
- */
 public class CashWindfallOccurrence extends Occurrence {
-    // Creates a cash windfall occurrence.
     public CashWindfallOccurrence() {
         super("Cash Windfall", "Receive a random immediate reward of $5-$15.");
     }
 
     @Override
-    // Returns whether this occurrence requires player interaction.
     public boolean isInteractive() {
         return true;
     }
 
     @Override
-    // Executes this occurrence.
     public void execute(GameState state) {
         int reward = ThreadLocalRandom.current().nextInt(5, 16);
         state.addCash(reward);
@@ -38,17 +27,18 @@ public class CashWindfallOccurrence extends Occurrence {
     }
 
     @Override
-    // Creates the occurrence view.
     public Node createView(GameState state, Runnable onComplete) {
         int reward = ThreadLocalRandom.current().nextInt(5, 16);
         state.addCash(reward);
         System.out.println("[OCCURRENCE] Cash Windfall: +$" + reward);
 
+        // Panel
         VBox box = new VBox(15);
         box.setAlignment(Pos.CENTER);
         box.setPadding(new Insets(25));
         box.getStyleClass().add("occurrence-trial");
 
+        // Label
         Label header = new Label("Windfall Granted!");
         header.getStyleClass().add("occurrence-prompt");
 
@@ -59,6 +49,7 @@ public class CashWindfallOccurrence extends Occurrence {
         Label balanceLabel = new Label("Current Cash: $" + state.getCash());
         balanceLabel.getStyleClass().add("occurrence-description");
 
+        // Button
         Button proceedBtn = new Button("Collect & Start Round");
         proceedBtn.getStyleClass().add("btn-primary");
         proceedBtn.setOnAction(e -> onComplete.run());

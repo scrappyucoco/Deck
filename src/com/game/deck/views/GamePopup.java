@@ -42,11 +42,12 @@ public class GamePopup {
     public void createPopup(String header, String message){
         createPopup(header, message, null);
     }
-    //create popups
     public void createPopup(String header, String message, String icon){
+        // Popup
         Popup popup = new Popup();
         popup.setAnchorLocation(PopupWindow.AnchorLocation.WINDOW_BOTTOM_LEFT);
 
+        // Container
         StackPane content = new StackPane();
         content.getStyleClass().add("gamePopup");
 
@@ -54,21 +55,25 @@ public class GamePopup {
         mainContent.getStyleClass().add("mainContent");
         StackPane.setAlignment(mainContent, Pos.CENTER_LEFT);
 
+        // Labels
         Label headerLabel = new Label(header);
         headerLabel.getStyleClass().add("headerPanel");
 
         Label messageLabel = new Label(message);
         messageLabel.getStyleClass().add("messagePanel");
 
+        // Timer
         PauseTransition delay = new PauseTransition(Duration.seconds(6));
         delay.setOnFinished(event -> closePopup(popup, delay));
         popup.setOnShown(event -> delay.playFromStart());
         popup.setOnHidden(event -> delay.pause());
 
+        // Button
         Button closeButton = new Button("X");
         StackPane.setAlignment(closeButton, Pos.TOP_RIGHT);
         closeButton.setOnAction(event -> closePopup(popup, delay));
 
+        // Icon
         HBox graphic = new HBox();
         if(icon != null){
             ImageView imageView = new ImageView();
@@ -85,6 +90,7 @@ public class GamePopup {
         content.getChildren().addAll(mainContent, graphic, closeButton);
         popup.getContent().add(content);
         
+        // Position
         Point2D origin = getOrigin();
         double x = origin.getX()+20;
         double y = origin.getY()+rootNode.getLayoutBounds().getHeight()-25;

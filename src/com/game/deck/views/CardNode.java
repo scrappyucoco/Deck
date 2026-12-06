@@ -1,10 +1,5 @@
 package com.game.deck.views;
 
-/**
- * Contains the CardNode source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
-
 import com.game.deck.model.Card;
 import com.game.deck.model.Enchantment;
 
@@ -22,11 +17,6 @@ import java.io.InputStream;
 import java.net.URL;
 import java.util.Objects;
 
-/*
- * CardNode is the View representation of one model Card.
- * It loads the card asset, crops transparent texture padding, renders fallback
- * text/enchantment state, and exposes selection state to GameView controllers.
- */
 public class CardNode extends StackPane {
     public static final double CARD_WIDTH = 150.0;
     public static final double CARD_HEIGHT = 210.0;
@@ -35,21 +25,19 @@ public class CardNode extends StackPane {
     private final Card card;
     private boolean selected;
 
-    // Creates a card view.
     public CardNode(Card card) {
         this(card, card.getAssetPath());
     }
 
-    // Creates a card view.
     public CardNode(Card card, String imagePath) {
-        // --- CARD VISUAL CONSTRUCTION ---
+        // Card
         this.card = Objects.requireNonNull(card, "card");
         Objects.requireNonNull(imagePath, "imagePath");
         setMinSize(CARD_WIDTH, CARD_HEIGHT);
         setPrefSize(CARD_WIDTH, CARD_HEIGHT);
         setMaxSize(CARD_WIDTH, CARD_HEIGHT);
         getStyleClass().add("card-node");
-        
+
         Tooltip tooltip = new Tooltip(card.getEnchantment().getDescription());
         tooltip.setWrapText(true);
         tooltip.setPrefWidth(240);
@@ -57,6 +45,7 @@ public class CardNode extends StackPane {
         tooltip.getStyleClass().add("equipment-tooltip");
         Tooltip.install(this, tooltip);
 
+        // Image or text
         Image image = loadImage(imagePath);
         if (image != null) {
             ImageView imageView = new ImageView(image);
@@ -77,6 +66,7 @@ public class CardNode extends StackPane {
             getChildren().add(fallback);
         }
 
+        // Label
         if (card.getEnchantment() != null && card.getEnchantment() != Enchantment.NONE) {
             Label badge = new Label("[" + card.getEnchantment().name() + "]");
             badge.getStyleClass().add("card-enhancement-badge");
@@ -86,6 +76,7 @@ public class CardNode extends StackPane {
             getChildren().add(overlay);
         }
 
+        // Selection
         setOnMouseClicked(event -> toggleSelection());
     }
 
@@ -117,14 +108,12 @@ public class CardNode extends StackPane {
         return null;
     }
 
-    // Toggles this card view selection.
     public void toggleSelection() {
         setSelected(!selected);
     }
 
-    // Sets whether this card view is selected.
     public void setSelected(boolean selected) {
-        // --- SELECTION STATE ---
+        // Selection
         if (this.selected == selected) {
             return;
         }
@@ -144,12 +133,10 @@ public class CardNode extends StackPane {
                 selected);
     }
 
-    // Returns the card represented by this view.
     public Card getCard() {
         return card;
     }
 
-    // Returns whether this card is selected.
     public boolean isSelected() {
         return selected;
     }

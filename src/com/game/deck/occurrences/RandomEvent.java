@@ -1,29 +1,18 @@
 package com.game.deck.occurrences;
 
-/**
- * Contains the RandomEvent source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
-
 import com.game.deck.model.GameState;
 
-/*
- * RandomEvent is a concrete Occurrence that applies one of two economy effects.
- * It demonstrates a lightweight event implementation over the Occurrence base
- * contract and can be registered by a future event/occurrence controller.
- */
 public class RandomEvent extends Occurrence {
-    // Creates a random event.
     public RandomEvent() {
         super("Chance Encounter", "A mysterious event alters your upcoming round.");
     }
 
     @Override
-    // Executes this occurrence.
     public void execute(GameState state) {
-        // --- EVENT RESOLUTION ---
+        // Event
         double roll = Math.random();
         System.out.println("\n=== [POST-ROUND OCCURRENCE: RANDOM EVENT] ===");
+        // Result
         if (roll > 0.5) {
             state.addCash(10);
             System.out.println("[EVENT RESULT] Windfall! Gained +$10 Cash.");

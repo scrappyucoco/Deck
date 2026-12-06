@@ -18,6 +18,7 @@ public final class GameAlert {
     private static final ImageView imageView = new ImageView();
 
     static {
+        // Alert
         dialogPane.getScene().setFill(Color.TRANSPARENT);
         alert.initStyle(StageStyle.TRANSPARENT);
         imageView.setFitWidth(35);
@@ -33,8 +34,9 @@ public final class GameAlert {
     public static void showAlert(String header, String message){
         showAlert(header, message, null);
     }
-    
+
     public static void showAlert(String header, String message, String icon){
+        // Icon
         if(icon != null){
             imageView.setImage(loadImage(icon));
             alert.setGraphic(imageView);
@@ -43,6 +45,7 @@ public final class GameAlert {
         else{
             alert.setGraphic(null);
         }
+        // Labels
         alert.setHeaderText(header);
         alert.setContentText(message);
         alert.showAndWait();
@@ -50,6 +53,7 @@ public final class GameAlert {
 
     public static void attachStylesheet(String relativePath) {
         // Resolve classpath resources first, then support Eclipse/loose-folder runs.
+        // Style
         String withSlash = relativePath.startsWith("/") ? relativePath : "/" + relativePath;
         String withoutSlash = relativePath.startsWith("/") ? relativePath.substring(1) : relativePath;
 
@@ -84,7 +88,7 @@ public final class GameAlert {
         String withSlash = relativePath.startsWith("/") ? relativePath : "/" + relativePath;
         String withoutSlash = relativePath.startsWith("/") ? relativePath.substring(1) : relativePath;
         try {
-            // --- CLASSPATH/JAR RESOLUTION ---
+            // Resources
             URL url = GameAlert.class.getResource(withSlash);
             if (url != null) {
                 Image image = new Image(url.toExternalForm());
@@ -101,7 +105,7 @@ public final class GameAlert {
                 }
             }
 
-            // --- IDE/LOOSE RESOURCE RESOLUTION ---
+            // Resources
             // Eclipse may leave resources under resources/ instead of copying
             // them into bin/, so check project and application layouts.
             File applicationDirectory = getApplicationDirectory();

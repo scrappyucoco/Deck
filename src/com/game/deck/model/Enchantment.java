@@ -1,15 +1,5 @@
 package com.game.deck.model;
 
-/**
- * Contains the Enchantment source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
-
-/*
- * Enchantment is the model registry of card modifiers and their UI metadata.
- * ScoringEngine interprets these values during the four-stage score pipeline,
- * while CardNode displays the selected enchantment badge.
- */
 public enum Enchantment {
     // [EXTENSION: CARD ENCHANTMENTS]
     // Add entries as NAME("description", "assets/enchantment/file.png"), then
@@ -32,8 +22,6 @@ public enum Enchantment {
         this.overlayAssetPath = overlayAssetPath;
     }
 
-    // Returns the description.
     public String getDescription() { return description; }
-    // Returns the overlay asset path.
     public String getOverlayAssetPath() { return overlayAssetPath; }
 }

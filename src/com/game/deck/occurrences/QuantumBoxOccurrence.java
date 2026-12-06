@@ -11,10 +11,6 @@ import javafx.scene.layout.VBox;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * A quantum box offers a choice between observing its contents or absorbing
- * the energy of its unobserved superposition.
- */
 public class QuantumBoxOccurrence extends Occurrence {
     private static final String OPEN_DIALOGUE =
             "The flickering stops! Energy surges through your deck, granting +1 extra Hand for this round and $10 cash!";
@@ -48,6 +44,7 @@ public class QuantumBoxOccurrence extends Occurrence {
 
     @Override
     public Node createView(GameState state, Runnable onComplete) {
+        // Panel
         VBox root = new VBox(14);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(32));
@@ -57,6 +54,7 @@ public class QuantumBoxOccurrence extends Occurrence {
         root.setMinHeight(450);
         root.getStyleClass().add("occurrence-trial");
 
+        // Label
         Label header = new Label("INFINITE POTENTIAL");
         header.getStyleClass().add("occurrence-title");
         header.setStyle("-fx-text-fill: #ffd700; -fx-font-size: 24px; -fx-font-weight: bold;");
@@ -73,6 +71,7 @@ public class QuantumBoxOccurrence extends Occurrence {
         plaque.setWrapText(true);
         plaque.setMaxWidth(700);
 
+        // Buttons
         Button openButton = createChoiceButton("Open the Box (Collapse Wave Function)");
         Button leaveButton = createChoiceButton("Leave Unobserved (Absorb Superposition)");
         Label dialogue = new Label();
@@ -88,6 +87,7 @@ public class QuantumBoxOccurrence extends Occurrence {
         continueButton.setVisible(false);
         continueButton.setManaged(false);
 
+        // Result
         Runnable finishChoice = () -> {
             openButton.setDisable(true);
             leaveButton.setDisable(true);
@@ -117,6 +117,7 @@ public class QuantumBoxOccurrence extends Occurrence {
             }
         });
 
+        // Layout
         root.getChildren().addAll(
                 header, story, plaque, openButton, leaveButton, dialogue, continueButton);
         return root;

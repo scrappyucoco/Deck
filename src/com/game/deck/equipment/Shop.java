@@ -1,19 +1,11 @@
 package com.game.deck.equipment;
 
-/**
- * Contains the Shop source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
+//it's in here instead of a dedicated package so that the shop and its contents are siblings of the same package for convenience.
 
 import com.game.deck.exception.InvalidGameActionException;
 import com.game.deck.model.GameState;
 
-/*
- * Shop is the economy service for purchasing and pricing equipment.
- * It belongs to the Equipment layer and validates GameState shop access/cash.
- * Each Joker supplies its own purchase and resale values; this class does not
- * maintain a separate price table.
- */
+
 public final class Shop {
     private Shop() {
     }
@@ -21,7 +13,6 @@ public final class Shop {
     // Purchases a Joker from the shop.
     public static boolean purchaseJoker(GameState state, Joker joker)
             throws InvalidGameActionException {
-        // [CUSTOMIZATION: ADD NEW JOKERS HERE]
         // Pass any registered Joker instance; getShopCost() supplies its price.
         if (state == null) {
             throw new InvalidGameActionException("Cannot buy a Joker without an active game state.");

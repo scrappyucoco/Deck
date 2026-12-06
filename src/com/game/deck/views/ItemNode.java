@@ -24,7 +24,8 @@ public class ItemNode extends ImageView{
 
     ItemNode(Item item, Runnable sellAction, Map<Button, ItemNode> sellButtonsAndNode){
         this.item = item;
-        
+
+        // Image
         Image image = loadImage(item.getAssetPath());
         if (image == null) {
             image = loadImage("assets/items/ego_relic.png");
@@ -35,7 +36,8 @@ public class ItemNode extends ImageView{
         setPreserveRatio(true);
         setSmooth(false);
         setImage(image);
-        
+
+        // Tooltip
         Tooltip tooltip = new Tooltip(item.getName() + "\n" + item.getDescription());
         tooltip.setWrapText(true);
         tooltip.setPrefWidth(240);
@@ -43,6 +45,7 @@ public class ItemNode extends ImageView{
         tooltip.getStyleClass().add("equipment-tooltip");
         Tooltip.install(this, tooltip);
 
+        // Button
         sellButton = new Button("Sell");
         sellButton.getStyleClass().add("btn-sell");
         sellButton.setVisible(false);
@@ -53,7 +56,8 @@ public class ItemNode extends ImageView{
                 sellAction.run();
             }
         });
-        
+
+        // Selection
         setOnMouseClicked(event -> {
             if(sellAction == null) return;
             for(Button button: sellButtonsAndNode.keySet()){
@@ -69,6 +73,7 @@ public class ItemNode extends ImageView{
                     + " | sellButtonVisible=" + sellButton.isVisible());
         });
 
+        // Drag
         setOnDragDetected(event -> {
             // Drag payload is the item name; GameView resolves the source node.
             if (sellAction == null) {
@@ -87,7 +92,7 @@ public class ItemNode extends ImageView{
         String withSlash = relativePath.startsWith("/") ? relativePath : "/" + relativePath;
         String withoutSlash = relativePath.startsWith("/") ? relativePath.substring(1) : relativePath;
         try {
-            // --- CLASSPATH/JAR RESOLUTION ---
+            // Resources
             URL url = getClass().getResource(withSlash);
             if (url != null) {
                 Image image = new Image(url.toExternalForm());
@@ -104,7 +109,7 @@ public class ItemNode extends ImageView{
                 }
             }
 
-            // --- IDE/LOOSE RESOURCE RESOLUTION ---
+            // Resources
             // Eclipse may leave resources under resources/ instead of copying
             // them into bin/, so check project and application layouts.
             File applicationDirectory = getApplicationDirectory();

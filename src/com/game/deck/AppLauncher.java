@@ -1,10 +1,5 @@
 package com.game.deck;
 
-/**
- * Contains the AppLauncher source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
-
 import com.game.deck.model.GameState;
 import com.game.deck.views.GameView;
 
@@ -22,19 +17,13 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.net.URL;
 
-/*
- * AppLauncher is the JavaFX application entry point and composition root.
- * It connects the GameState model to the GameView, then attaches resource CSS;
- * domain rules remain in model/engine/equipment packages rather than here.
- */
 public class AppLauncher extends Application {
     private static final double DESIGN_WIDTH = 1920;
     private static final double DESIGN_HEIGHT = 1080;
 
     @Override
-    // Starts the JavaFX application.
     public void start(Stage primaryStage) {
-        // --- APPLICATION COMPOSITION ---
+        // [APPLICATION COMPOSITION]
         primaryStage.setTitle("Decked Out");
 
         Rectangle2D bounds = Screen.getPrimary().getVisualBounds();
@@ -106,10 +95,7 @@ public class AppLauncher extends Application {
         }
     }
 
-    /**
-     * Opens the optional ScenicView inspector without making it a runtime
-     * dependency of the game.
-     */
+    // Load ScenicView reflectively so it remains an optional runtime dependency.
     private void initializeScenicView(Scene scene) {
         try {
             Class<?> scenicView = Class.forName("org.scenicview.ScenicView");
@@ -151,7 +137,6 @@ public class AppLauncher extends Application {
         System.err.println("[WARNING] Could not locate CSS stylesheet: " + relativePath);
     }
 
-    // Launches the application.
     public static void main(String[] args) {
         launch(args);
     }

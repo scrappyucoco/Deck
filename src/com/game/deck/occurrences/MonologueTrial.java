@@ -1,10 +1,5 @@
 package com.game.deck.occurrences;
 
-/**
- * Contains the MonologueTrial source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
-
 import com.game.deck.equipment.Joker;
 import com.game.deck.model.GameState;
 import javafx.geometry.Insets;
@@ -19,15 +14,8 @@ import javafx.scene.layout.VBox;
 import java.util.Objects;
 import java.util.Random;
 
-/**
- * MonologueTrial is a multi-phase "Push Your Luck" pre-round dialogue event.
- * Players interact with a shadowy Jester through escalating gamble phases
- * inside a single dynamically updating JavaFX view.
- */
 public class MonologueTrial extends Occurrence {
-    /**
-     * Dialogue phases for the Push Your Luck state machine.
-     */
+
     public enum Phase {
         PHASE_1_TEMPTATION,
         WALKED_AWAY,
@@ -103,23 +91,16 @@ public class MonologueTrial extends Occurrence {
     private String currentMonologueText = PHASE_1_TEXT;
     private Joker lastRewardedJoker;
 
-    /**
-     * Creates a Push Your Luck trial with standard randomness.
-     */
     public MonologueTrial() {
         this(new Random());
     }
 
-    /**
-     * Creates a Push Your Luck trial using the provided random source.
-     */
     public MonologueTrial(Random random) {
         super("The Monologue Trial", "Push your luck in a shadowy multi-step bargain.");
         this.random = Objects.requireNonNull(random, "random");
     }
 
     @Override
-    // Executes this occurrence.
     public void execute(GameState state) {
         System.out.println("\n=== [PRE-ROUND OCCURRENCE: THE MONOLOGUE TRIAL] ===");
         System.out.println("PHASE 1: \"" + PHASE_1_TEXT + "\"");
@@ -130,9 +111,7 @@ public class MonologueTrial extends Occurrence {
         return true;
     }
 
-    /**
-     * Creates the multi-phase interactive view for callers without a completion callback.
-     */
+    // Creates the multi-phase interactive view for callers without a completion callback.
     public Node createView(GameState state) {
         return createView(state, null);
     }
@@ -141,6 +120,7 @@ public class MonologueTrial extends Occurrence {
     public Node createView(GameState state, Runnable onComplete) {
         Objects.requireNonNull(state, "state");
 
+        // Panel
         VBox root = new VBox(16);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(32));
@@ -151,6 +131,7 @@ public class MonologueTrial extends Occurrence {
         root.getStyleClass().add("monologue-trial-root");
         root.setStyle(ROOT_STYLE);
 
+        // Label
         Label titleLabel = new Label("THE MONOLOGUE TRIAL");
         titleLabel.getStyleClass().add("monologue-trial-header");
         titleLabel.setStyle(HEADER_STYLE);
@@ -166,6 +147,7 @@ public class MonologueTrial extends Occurrence {
         monologueLabel.setMaxWidth(700);
         monologueLabel.setPrefWidth(700);
 
+        // Labels
         Label effectLabel = new Label();
         effectLabel.setWrapText(true);
         effectLabel.setMaxWidth(700);
@@ -181,6 +163,7 @@ public class MonologueTrial extends Occurrence {
         dialogueBox.setStyle(DIALOGUE_BOX_STYLE);
         VBox.setVgrow(dialogueBox, Priority.NEVER);
 
+        // Buttons
         VBox actionsBox = new VBox(10);
         actionsBox.setAlignment(Pos.CENTER);
 
@@ -199,6 +182,7 @@ public class MonologueTrial extends Occurrence {
             VBox actionsBox,
             Runnable onComplete
     ) {
+        // Phase One
         currentPhase = Phase.PHASE_1_TEMPTATION;
         currentMonologueText = PHASE_1_TEXT;
         phaseLabel.setText("Phase I — The Initial Temptation");
@@ -239,6 +223,7 @@ public class MonologueTrial extends Occurrence {
             VBox actionsBox,
             Runnable onComplete
     ) {
+        // Phase Two
         state.deductBaseChips(10);
         currentPhase = Phase.PHASE_2A_SCAM;
         currentMonologueText = PHASE_2A_SCAM_TEXT;
@@ -261,6 +246,7 @@ public class MonologueTrial extends Occurrence {
             VBox actionsBox,
             Runnable onComplete
     ) {
+        // Phase Two
         currentPhase = Phase.PHASE_2B_SECOND_TEMPTATION;
         currentMonologueText = PHASE_2B_TEMPTATION_TEXT;
 
@@ -301,6 +287,7 @@ public class MonologueTrial extends Occurrence {
             VBox actionsBox,
             Runnable onComplete
     ) {
+        // Phase Three
         state.addCash(10);
         Joker reward = state.getRandomShopJoker();
         lastRewardedJoker = reward;
@@ -335,6 +322,7 @@ public class MonologueTrial extends Occurrence {
             VBox actionsBox,
             Runnable onComplete
     ) {
+        // Phase Three
         currentPhase = Phase.PHASE_3_BUST;
         currentMonologueText = PHASE_3_BUST_TEXT;
 
@@ -346,6 +334,7 @@ public class MonologueTrial extends Occurrence {
     }
 
     private void showCloseButton(VBox root, VBox actionsBox, Runnable onComplete) {
+        // Button
         Button closeButton = createStyledButton("Close Trial");
         closeButton.setOnAction(event -> {
             if (onComplete != null) {
@@ -384,7 +373,6 @@ public class MonologueTrial extends Occurrence {
     }
 
     @Override
-    // Applies this occurrence's success effect.
     public void onPass(GameState state) {
         state.addCash(10);
         Joker reward = state.getRandomShopJoker();
@@ -394,29 +382,19 @@ public class MonologueTrial extends Occurrence {
     }
 
     @Override
-    // Applies this occurrence's failure effect.
     public void onFail(GameState state) {
         state.deductBaseChips(10);
         System.out.println("[RESULT] Monologue Trial Scam! Deducted 10 Base Chips.");
     }
 
-    /**
-     * Returns the current dialogue phase of this trial instance.
-     */
     public Phase getCurrentPhase() {
         return currentPhase;
     }
 
-    /**
-     * Returns the currently displayed monologue text.
-     */
     public String getCurrentMonologueText() {
         return currentMonologueText;
     }
 
-    /**
-     * Returns the Joker pulled during a Phase 3 jackpot, or null otherwise.
-     */
     public Joker getLastRewardedJoker() {
         return lastRewardedJoker;
     }

@@ -12,10 +12,6 @@ import javafx.scene.layout.VBox;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * An exhausted scholar offers a choice between sound arithmetic and a risky
- * defense of his impossible equation.
- */
 public class OverworkedGeniusOccurrence extends Occurrence {
     private static final String LOGICAL_DIALOGUE =
             "The scholar sighs with relief! 'Rigorous proof wins the day!' He hands you research funding.";
@@ -52,6 +48,7 @@ public class OverworkedGeniusOccurrence extends Occurrence {
 
     @Override
     public Node createView(GameState state, Runnable onComplete) {
+        // Panel
         VBox root = new VBox(14);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(32));
@@ -61,6 +58,7 @@ public class OverworkedGeniusOccurrence extends Occurrence {
         root.setMinHeight(450);
         root.getStyleClass().add("occurrence-trial");
 
+        // Label
         Label header = new Label("THE GRANT EXPIRES SOON");
         header.getStyleClass().add("occurrence-title");
         header.setStyle("-fx-text-fill: #ffd700;");
@@ -72,6 +70,7 @@ public class OverworkedGeniusOccurrence extends Occurrence {
         story.setWrapText(true);
         story.setMaxWidth(700);
 
+        // Label
         Label result = new Label();
         result.getStyleClass().add("occurrence-result");
         result.setWrapText(true);
@@ -79,6 +78,7 @@ public class OverworkedGeniusOccurrence extends Occurrence {
         result.setVisible(false);
         result.setManaged(false);
 
+        // Buttons
         Button logicalChoice = createChoiceButton("Correct His Calculus");
         Button chaosChoice = createChoiceButton("Agree with Broken Math");
         Button continueButton = new Button("Continue to Round");
@@ -87,6 +87,7 @@ public class OverworkedGeniusOccurrence extends Occurrence {
         continueButton.setVisible(false);
         continueButton.setManaged(false);
 
+        // Result
         Runnable finishChoice = () -> {
             logicalChoice.setDisable(true);
             chaosChoice.setDisable(true);
@@ -118,6 +119,7 @@ public class OverworkedGeniusOccurrence extends Occurrence {
             }
         });
 
+        // Layout
         root.getChildren().addAll(header, story, logicalChoice, chaosChoice, result, continueButton);
         return root;
     }
@@ -133,6 +135,7 @@ public class OverworkedGeniusOccurrence extends Occurrence {
     }
 
     private ChaosOutcome resolveChaosChoice(GameState state) {
+        // Result
         if (ThreadLocalRandom.current().nextInt(100) < 70) {
             Joker reward = state.getRandomShopJoker();
             boolean jokerAdded = state.addJoker(reward);

@@ -1,10 +1,5 @@
 package com.game.deck.model;
 
-/**
- * Contains the GameState source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
-
 import com.game.deck.equipment.Item;
 import com.game.deck.equipment.Joker;
 import com.game.deck.equipment.TarotCards;
@@ -16,15 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/*
- * GameState is the central Model aggregate for a run and its active round.
- * It owns the deck, hand, score resources, ante progression, Jokers, and Tarot
- * consumables.
- * GameView invokes these domain methods; Shop and occurrences use the same
- * validated API without depending on JavaFX classes.
- */
 public class GameState {
-    // ==========================================
     // [CONFIG: TWEAK SCORE VALUES HERE]
     // Each array element is the target for one ante; add a value to extend the
     // table, or change getTargetScoreForAnte() for a different late-run policy.
@@ -62,9 +49,8 @@ public class GameState {
     private static final int MAX_TAROT_CARDS = 2;
     private static final int MAX_ITEMS = 6;
 
-    // Creates a game state.
     public GameState() {
-        // --- RUN INITIALIZATION ---
+        // [RUN INITIALIZATION]
         this.deck = new Deck();
         this.hand = new ArrayList<>();
         this.ownedJokers = new ArrayList<>();
@@ -74,7 +60,6 @@ public class GameState {
         startNewRun();
     }
 
-    // Starts a new run.
     public void startNewRun() {
         this.ante = 1;
         this.cash = 400;
@@ -94,10 +79,9 @@ public class GameState {
         notifyStateChanged();
     }
 
-    // Starts a round.
     public void startRound(long targetScore, int hands, int discards)
             throws InvalidGameActionException {
-        // --- ROUND LIFECYCLE ---
+        // [ROUND LIFECYCLE]
         if (targetScore < 0 || hands < 0 || discards < 0) {
             throw new InvalidGameActionException(
                     "Cannot start a round with negative values: target=" + targetScore
@@ -119,7 +103,6 @@ public class GameState {
         notifyStateChanged();
     }
 
-    // Starts the next round.
     public void startNextRound() throws InvalidGameActionException {
         if (roundActive) {
             throw new InvalidGameActionException(
@@ -134,9 +117,8 @@ public class GameState {
         }
     }
 
-    // Ends the current round.
     public void endRound() {
-        // --- ROUND END ---
+        // [ROUND END]
         int earned = 3 + handsRemaining;
         cash += earned;
         // Drop the round hand so shop-phase Tarot or UI actions cannot reach
@@ -147,7 +129,6 @@ public class GameState {
         notifyStateChanged();
     }
 
-    // Refills the hand from the deck.
     public void refillHand() throws InvalidGameActionException {
         int needed = maxHandSize - hand.size();
         if (needed > 0) {
@@ -156,9 +137,8 @@ public class GameState {
         }
     }
 
-    // Plays the selected cards.
     public void playSelectedCards(List<Card> selected) throws InvalidGameActionException {
-        // --- PLAYER ACTIONS ---
+        // [PLAYER ACTIONS]
         if (!roundActive) {
             throw new InvalidGameActionException("Cannot play cards while no round is active.");
         }
@@ -173,7 +153,6 @@ public class GameState {
         notifyStateChanged();
     }
 
-    // Discards the selected cards.
     // Throws InvalidGameActionException when the round is inactive, no discards remain,
     // or the selection is invalid or contains other than 1-5 cards from the hand.
     public void discardSelectedCards(List<Card> selected) throws InvalidGameActionException {
@@ -192,15 +171,13 @@ public class GameState {
         notifyStateChanged();
     }
 
-    // Adds cash.
     public void addCash(int amount) {
-        // --- ECONOMY ---
+        // [ECONOMY]
         this.cash += amount;
         System.out.println("[STATE] Cash updated: +$" + amount + " | Current Balance: $" + this.cash);
         notifyStateChanged();
     }
 
-    // Deducts cash.
     public boolean deductCash(int amount) {
         if (this.cash >= amount) {
             this.cash -= amount;
@@ -212,7 +189,7 @@ public class GameState {
         return false;
     }
 
-    /** Removes cash without allowing the run balance to become negative. */
+    // Removes cash without allowing the run balance to become negative.
     public void loseCash(int amount) {
         if (amount < 0) {
             throw new IllegalArgumentException("Cash loss cannot be negative");
@@ -220,13 +197,10 @@ public class GameState {
         deductCash(Math.min(amount, cash));
     }
 
-    /**
-     * Spends cash for a purchase and rejects the action when funds are short.
-     * Optional scoring/occurrence effects continue to use deductCash().
-     *
-     * @throws InvalidGameActionException when the amount is negative or the
-     *         current balance cannot cover it
-     */
+    // Spends cash for a purchase and rejects the action when funds are short.
+    // Optional scoring/occurrence effects continue to use deductCash().
+    // @throws InvalidGameActionException when the amount is negative or the
+    // current balance cannot cover it
     public void spendCash(int amount) throws InvalidGameActionException {
         if (amount < 0) {
             throw new InvalidGameActionException(
@@ -241,16 +215,10 @@ public class GameState {
         notifyStateChanged();
     }
 
-    /**
-     * Returns the cumulative run-level modifier applied to every hand's base chips.
-     */
     public int getBaseChipsModifier() {
         return baseChipsModifier;
     }
 
-    /**
-     * Deducts base chips from every scored hand in the current run.
-     */
     public void deductBaseChips(int amount) {
         if (amount < 0) {
             throw new IllegalArgumentException("Base chip deduction cannot be negative");
@@ -261,9 +229,6 @@ public class GameState {
         notifyStateChanged();
     }
 
-    /**
-     * Adds base chips to every scored hand in the current run.
-     */
     public void addBaseChips(int amount) {
         if (amount < 0) {
             throw new IllegalArgumentException("Base chip bonus cannot be negative");
@@ -274,16 +239,10 @@ public class GameState {
         notifyStateChanged();
     }
 
-    /**
-     * Returns the cumulative run-level modifier applied to every hand's base mult.
-     */
     public double getBaseMultModifier() {
         return baseMultModifier;
     }
 
-    /**
-     * Adds base mult to every scored hand in the current run.
-     */
     public void addBaseMult(double amount) {
         if (!Double.isFinite(amount) || amount < 0) {
             throw new IllegalArgumentException("Base mult bonus must be finite and non-negative");
@@ -294,53 +253,37 @@ public class GameState {
         notifyStateChanged();
     }
 
-    /**
-     * Pulls one random Joker instance from the global shop pool.
-     */
+    // Pulls one random Joker instance from the global shop pool.
     public Joker getRandomShopJoker() {
         return Joker.createRandomJoker();
     }
 
-    // Returns the ante.
     public int getAnte() { return ante; }
-    // Sets the ante.
     public void setAnte(int ante) { this.ante = ante; }
-    // Returns the cash.
     public int getCash() { return cash; }
-    // Returns the hands remaining.
     public int getHandsRemaining() { return handsRemaining; }
-    // Consumes one remaining hand.
     public void useHand() { if (handsRemaining > 0) handsRemaining--; }
-    // Resets hands.
     public void resetHands() { this.handsRemaining = 4; }
-    // Returns the discards remaining.
     public int getDiscardsRemaining() { return discardsRemaining; }
-    // Consumes one remaining discard.
     public void useDiscard() { if (discardsRemaining > 0) discardsRemaining--; }
-    // Resets discards.
     public void resetDiscards() { this.discardsRemaining = 3; }
-    // Adds the requested number of extra discards.
     public void addExtraDiscard(int count) {
         this.discardsRemaining += count;
         notifyStateChanged();
     }
-    /** Adds or removes available discards, clamped at zero. */
+
     public void changeDiscards(int amount) {
         discardsRemaining = Math.max(0, discardsRemaining + amount);
         notifyStateChanged();
     }
-    /** Adds or removes available hands, clamped at zero. */
+
     public void changeHands(int amount) {
         handsRemaining = Math.max(0, handsRemaining + amount);
         notifyStateChanged();
     }
-    // Returns the target score.
     public long getTargetScore() { return targetScore; }
-    // Returns the current score.
     public long getCurrentScore() { return currentScore; }
-    // Returns the max hand size.
     public int getMaxHandSize() { return maxHandSize; }
-    // Sets the max hand size.
     public void setMaxHandSize(int maxHandSize) throws InvalidGameActionException {
         if (maxHandSize < 1) {
             throw new InvalidGameActionException(
@@ -349,9 +292,8 @@ public class GameState {
         this.maxHandSize = maxHandSize;
         refillHand();
     }
-    // Adds score.
     public void addScore(long points) {
-        // --- SCORE STATE ---
+        // [SCORE STATE]
         if (points < 0) {
             throw new IllegalArgumentException("Score cannot be negative");
         }
@@ -362,7 +304,7 @@ public class GameState {
         notifyStateChanged();
     }
 
-    /** Removes score, clamped at zero, for negative occurrence outcomes. */
+    // Removes score, clamped at zero, for negative occurrence outcomes.
     public void loseScore(long points) {
         if (points < 0) {
             throw new IllegalArgumentException("Score loss cannot be negative");
@@ -370,13 +312,9 @@ public class GameState {
         currentScore = Math.max(0, currentScore - points);
         notifyStateChanged();
     }
-    // Returns whether the round target has been reached.
     public boolean isRoundWon() { return currentScore >= targetScore; }
-    // Returns whether the game is over.
     public boolean isGameOver() { return handsRemaining <= 0 && !isRoundWon(); }
-    // Returns the current blind target.
     public long getCurrentBlindTarget() { return targetScore; }
-    // Sets the current blind target.
     public void setCurrentBlindTarget(long target) {
         if (target < 0) {
             throw new IllegalArgumentException("Target cannot be negative");
@@ -384,7 +322,6 @@ public class GameState {
         this.targetScore = target;
     }
 
-    // Returns the target score for the requested ante.
     public static long getTargetScoreForAnte(int ante) {
         if (ante < 1) {
             throw new IllegalArgumentException("Ante must be at least 1");
@@ -392,19 +329,16 @@ public class GameState {
         int index = Math.min(ante - 1, ANTE_TARGET_SCORES.length - 1);
         return ANTE_TARGET_SCORES[index];
     }
-    /**
-     * Returns an unmodifiable view of the current hand. Ordering changes go
-     * through the sortHandByRank() and sortHandBySuit() domain methods.
-     */
+    // Returns an unmodifiable view of the current hand. Ordering changes go
+    // through the sortHandByRank() and sortHandBySuit() domain methods.
     public List<Card> getHand() { return Collections.unmodifiableList(hand); }
 
-    /** Sorts the hand high-to-low by rank using Card's natural ordering. */
+    // Sorts the hand high-to-low by rank using Card's natural ordering.
     public void sortHandByRank() {
         hand.sort(Comparator.naturalOrder());
         System.out.println("[STATE] Hand sorted by rank: " + hand);
     }
 
-    /** Sorts the hand by suit, then by rank within each suit. */
     public void sortHandBySuit() {
         hand.sort((first, second) -> {
             int suitComparison = first.getSuit().compareTo(second.getSuit());
@@ -413,12 +347,9 @@ public class GameState {
         System.out.println("[STATE] Hand sorted by suit: " + hand);
     }
 
-    /**
-     * Permanently removes a card from the run deck and the active hand.
-     * Supports destruction effects such as Glass shatters and the Hanged Man.
-     *
-     * @return true when the card belonged to the run deck
-     */
+    // Permanently removes a card from the run deck and the active hand.
+    // Supports destruction effects such as Glass shatters and the Hanged Man.
+    // @return true when the card belonged to the run deck
     public boolean removeCardFromRun(Card card) throws InvalidGameActionException {
         if (card == null) {
             throw new InvalidGameActionException("Cannot destroy a null card.");
@@ -429,34 +360,24 @@ public class GameState {
                 + removedFromHand + " | runDeckRemoved=" + removedFromDeck);
         return removedFromDeck;
     }
-    // Returns the deck.
     public Deck getDeck() { return deck; }
-    // Returns whether a round is active.
     public boolean isRoundActive() { return roundActive; }
-    // Returns whether the shop is accessible.
     public boolean isShopAccessible() { return !roundActive; }
-    // Returns the max jokers.
     public int getMaxJokers() { return MAX_JOKERS; }
-    // Returns the max tarot cards.
     public int getMaxTarotCards() { return MAX_TAROT_CARDS; }
-    // Returns the max items.
     public int getMaxItems() { return MAX_ITEMS; }
-    // Returns the owned jokers.
     public List<Joker> getOwnedJokers() {
         return Collections.unmodifiableList(ownedJokers);
     }
 
-    // Returns the owned tarot cards.
     public List<TarotCards> getOwnedTarotCards() {
         return Collections.unmodifiableList(ownedTarotCards);
     }
 
-    // Returns the owned items.
     public List<Item> getOwnedItems() {
         return Collections.unmodifiableList(ownedItems);
     }
 
-    // Adds tarot card.
     public boolean addTarotCard(TarotCards tarotCard) {
         if (tarotCard == null || ownedTarotCards.size() >= MAX_TAROT_CARDS) {
             return false;
@@ -468,7 +389,6 @@ public class GameState {
         return true;
     }
 
-    // Uses an owned Tarot card.
     public boolean useTarotCard(TarotCards tarotCard, List<Card> selectedCards)
             throws InvalidGameActionException {
         if (tarotCard == null) {
@@ -489,7 +409,6 @@ public class GameState {
         return true;
     }
 
-    // Adds joker.
     public boolean addJoker(Joker joker) {
         // [CUSTOMIZATION: ADD NEW JOKERS HERE]
         // Register a concrete Joker instance with addJoker(new MyJoker()) from
@@ -503,7 +422,6 @@ public class GameState {
         return true;
     }
 
-    // Adds item.
     public boolean addItem(Item item) {
         if (item == null || ownedItems.size() >= MAX_ITEMS) {
             return false;
@@ -515,7 +433,6 @@ public class GameState {
         return true;
     }
 
-    // Sells joker.
     public boolean sellJoker(Joker joker, int sellValue) {
         if (joker == null || sellValue < 0 || !ownedJokers.remove(joker)) {
             return false;
@@ -525,7 +442,6 @@ public class GameState {
         return true;
     }
 
-    // Sells joker.
     public boolean sellJoker(Joker joker) {
         return joker != null && sellJoker(joker, joker.getSellValue());
     }
@@ -556,7 +472,6 @@ public class GameState {
         return item != null && sellItem(item, item.getSellValue());
     }
 
-    // Moves joker.
     public void moveJoker(Joker joker, int targetIndex) {
         // Reordering changes left-to-right Stage 4 trigger order.
         int sourceIndex = ownedJokers.indexOf(joker);
@@ -573,7 +488,6 @@ public class GameState {
         notifyStateChanged();
     }
 
-    // Sockets an item into a Joker.
     public void socketItemToJoker(Item item, Joker joker)
         throws InvalidGameActionException{
         if(joker.socketItem(item)){
@@ -590,19 +504,14 @@ public class GameState {
         }
     }
 
-    /**
-     * Registers a listener invoked whenever run state mutates (cash, chips,
-     * Jokers, hand, or round resources) so bound views can update in real time.
-     */
+    // Registers a listener invoked whenever run state mutates (cash, chips,
+    // Jokers, hand, or round resources) so bound views can update in real time.
     public void addStateChangeListener(Runnable listener) {
         if (listener != null && !stateChangeListeners.contains(listener)) {
             stateChangeListeners.add(listener);
         }
     }
 
-    /**
-     * Unregisters a previously added state change listener.
-     */
     public void removeStateChangeListener(Runnable listener) {
         stateChangeListeners.remove(listener);
     }
@@ -612,18 +521,13 @@ public class GameState {
             listener.run();
         }
     }
-    // Returns whether a special challenge is active.
     public boolean isInSpecialChallenge() { return inSpecialChallenge; }
-    // Sets whether a special challenge is active.
     public void setInSpecialChallenge(boolean active) { this.inSpecialChallenge = active; }
 
-    /**
-     * Validates a selected hand subset for a play or discard action.
-     *
-     * @throws InvalidGameActionException when the selection is null, empty,
-     *         larger than 5, contains null/duplicate cards, or contains a card
-     *         that is not currently in the hand
-     */
+    // Validates a selected hand subset for a play or discard action.
+    // @throws InvalidGameActionException when the selection is null, empty,
+    // larger than 5, contains null/duplicate cards, or contains a card
+    // that is not currently in the hand
     private List<Card> validCardsFromHand(List<Card> selected, String action)
             throws InvalidGameActionException {
         if (selected == null || selected.isEmpty()) {

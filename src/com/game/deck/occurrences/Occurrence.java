@@ -21,7 +21,9 @@ public abstract class Occurrence {
             PerfectShotOccurrence::new,
             OverworkedGeniusOccurrence::new,
             AbsurdistToyBoxOccurrence::new,
-            QuantumBoxOccurrence::new
+            QuantumBoxOccurrence::new,
+            KingOfJunkOccurrence::new,
+            GildedMirrorOccurrence::new
     );
     private final String title;
     private final String description;

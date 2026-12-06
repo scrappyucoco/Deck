@@ -12,7 +12,7 @@
 
 .scoreboard-panel {
     -fx-background-color: #0f172a;
-    -fx-border-color: #1d4ed8;
+    -fx-border-color: #1d4fd800;
     -fx-border-width: 0 2px 0 0;
     -fx-min-width: 330px;
     -fx-padding: 20px 15.4px;
@@ -32,7 +32,7 @@
 
 .scoreboard-caption,
 .resource-caption {
-    -fx-font-size: 12.1px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-text-fill: #94a3b8;
 }

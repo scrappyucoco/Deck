@@ -32,6 +32,7 @@ public class GameState {
     private int handsRemaining;
     private int discardsRemaining;
     private int maxHandSize;
+    private int roundHandSizeModifier;
     private int cash;
     private int baseChipsModifier;
     private double baseMultModifier;
@@ -76,6 +77,7 @@ public class GameState {
         this.baseMultModifier = 0;
         this.inSpecialChallenge = false;
         this.roundActive = false;
+        this.roundHandSizeModifier = 0;
         this.currentScore = 0;
         this.targetScore = getTargetScoreForAnte(ante);
         this.hand.clear();
@@ -101,6 +103,7 @@ public class GameState {
         this.currentScore = 0;
         this.handsRemaining = hands;
         this.discardsRemaining = discards;
+        this.roundHandSizeModifier = 0;
         hand.clear();
         // Reuse the persistent master deck so permanent card modifications
         // survive across rounds and antes.
@@ -131,6 +134,7 @@ public class GameState {
         // [ROUND END]
         int earned = 3 + handsRemaining;
         cash += earned;
+        roundHandSizeModifier = 0;
         occurrenceStatuses.removeIf(status -> status.duration() == StatusDuration.ROUND);
         // Drop the round hand so shop-phase Tarot or UI actions cannot reach
         // stale cards that were already returned to the run deck.
@@ -141,7 +145,7 @@ public class GameState {
     }
 
     public void refillHand() throws InvalidGameActionException {
-        int needed = maxHandSize - hand.size();
+        int needed = getMaxHandSize() - hand.size();
         if (needed > 0) {
             hand.addAll(deck.draw(needed));
             notifyStateChanged();
@@ -293,6 +297,19 @@ public class GameState {
         notifyStateChanged();
     }
 
+    public void changeRoundHandSize(int amount) throws InvalidGameActionException {
+        if (!roundActive) {
+            throw new InvalidGameActionException(
+                    "Cannot change the round hand size while no round is active.");
+        }
+        if (maxHandSize + roundHandSizeModifier + amount < 1) {
+            throw new InvalidGameActionException(
+                    "Round hand size must remain at least 1.");
+        }
+        roundHandSizeModifier += amount;
+        notifyStateChanged();
+    }
+
     public List<OccurrenceStatus> getOccurrenceStatuses() {
         return Collections.unmodifiableList(occurrenceStatuses);
     }
@@ -307,11 +324,11 @@ public class GameState {
 
     public long getTargetScore() { return targetScore; }
     public long getCurrentScore() { return currentScore; }
-    public int getMaxHandSize() { return maxHandSize; }
+    public int getMaxHandSize() { return maxHandSize + roundHandSizeModifier; }
     public void setMaxHandSize(int maxHandSize) throws InvalidGameActionException {
-        if (maxHandSize < 1) {
+        if (maxHandSize < 1 || maxHandSize + roundHandSizeModifier < 1) {
             throw new InvalidGameActionException(
-                    "Hand size must be at least 1 (requested " + maxHandSize + ").");
+                    "Effective hand size must be at least 1 (requested " + maxHandSize + ").");
         }
         this.maxHandSize = maxHandSize;
         refillHand();

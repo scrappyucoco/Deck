@@ -35,7 +35,9 @@ pre-round events to prepare for the next hand.
 - **Occurrences:** Choose one of two event offers before a round. Some resolve
   immediately; others present an interactive choice with rewards or penalties.
   Persistent run effects and temporary round buffs or debuffs appear in the
-  Status Effects panel.
+  Status Effects panel. The King of Junk trades cash or a discard for run
+  multiplier or a consumable item; the Gilded Mirror offers penalties to hand
+  size or base chips.
 - **Run progression:** Meet each ante's score target to advance through the run.
 
 ## Code Structure

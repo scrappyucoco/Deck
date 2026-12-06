@@ -86,4 +86,18 @@ public abstract class Item {
         }
         return List.copyOf(offers);
     }
+
+    public static Item createRandomConsumableItem() {
+        List<Supplier<? extends Item>> shuffledFactories =
+                new ArrayList<>(AVAILABLE_ITEM_FACTORIES);
+        Collections.shuffle(shuffledFactories, SHOP_RANDOM);
+
+        for (Supplier<? extends Item> factory : shuffledFactories) {
+            Item item = factory.get();
+            if (item.isConsumable()) {
+                return item;
+            }
+        }
+        throw new IllegalStateException("No consumable Items are registered.");
+    }
 }

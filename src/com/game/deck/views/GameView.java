@@ -73,6 +73,7 @@ public class GameView extends BorderPane {
     private final HBox shopOfferContainer = new HBox(12);
     private final HBox tarotShopOfferContainer = new HBox(12);
     private final VBox itemShopOfferContainer = new VBox(12);
+    private final VBox occurrenceStatusEntries = new VBox(6);
     private final HBox shopPanel = new HBox(8);
     // Buttons
     private final Button shopButton = new Button("Shop");
@@ -140,6 +141,22 @@ public class GameView extends BorderPane {
         VBox cashBox = new VBox(cashCaption, cashRow);
         cashBox.getStyleClass().addAll("scoreboard-card", "cash-card");
 
+        Label statusCaption = new Label("STATUS EFFECTS");
+        statusCaption.getStyleClass().add("scoreboard-caption");
+        occurrenceStatusEntries.getStyleClass().add("status-effects-list");
+        ScrollPane statusScroll = new ScrollPane(occurrenceStatusEntries);
+        statusScroll.setFitToWidth(true);
+        statusScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        statusScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        statusScroll.setPrefViewportHeight(150);
+        statusScroll.setMinViewportHeight(80);
+        statusScroll.getStyleClass().add("status-effects-scroll");
+        VBox.setVgrow(statusScroll, Priority.ALWAYS);
+        VBox statusBox = new VBox(8, statusCaption, statusScroll);
+        statusBox.setMaxHeight(Double.MAX_VALUE);
+        statusBox.getStyleClass().addAll("scoreboard-card", "status-effects-card");
+        VBox.setVgrow(statusBox, Priority.ALWAYS);
+
         // Badges
         Label roundCaption = new Label("ROUND");
         roundCaption.getStyleClass().add("scoreboard-caption");
@@ -156,10 +173,32 @@ public class GameView extends BorderPane {
 
         // Container
         VBox scoreboard = new VBox(15, anteBox, targetBox, currentBox, previewCard,
-                resourceBox, cashBox);
+                resourceBox, cashBox, statusBox);
         scoreboard.setAlignment(Pos.TOP_CENTER);
         scoreboard.getStyleClass().add("scoreboard-panel");
         setLeft(scoreboard);
+
+        renderOccurrenceStatuses();
+    }
+
+    private void renderOccurrenceStatuses() {
+        occurrenceStatusEntries.getChildren().clear();
+        if (gameState.getOccurrenceStatuses().isEmpty()) {
+            Label empty = new Label("No occurrence effects");
+            empty.getStyleClass().add("status-effect-empty");
+            occurrenceStatusEntries.getChildren().add(empty);
+            return;
+        }
+
+        for (GameState.OccurrenceStatus status : gameState.getOccurrenceStatuses()) {
+            Label entry = new Label(status.description());
+            entry.setWrapText(true);
+            entry.getStyleClass().add("status-effect-entry");
+            entry.getStyleClass().add(status.description().startsWith("-")
+                    ? "status-effect-negative"
+                    : "status-effect-positive");
+            occurrenceStatusEntries.getChildren().add(entry);
+        }
     }
 
     private VBox createScoreCard(String caption, Label value, String iconPath, String valueClass) {
@@ -486,6 +525,7 @@ public class GameView extends BorderPane {
         cashLabel.setText("Cash: $" + gameState.getCash());
         handsLabel.setText("Hands: " + gameState.getHandsRemaining());
         discardsLabel.setText("Discards: " + gameState.getDiscardsRemaining());
+        renderOccurrenceStatuses();
         renderHand();
         renderJokers();
         renderTarotCards();

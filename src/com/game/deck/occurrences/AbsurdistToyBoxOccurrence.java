@@ -2,6 +2,7 @@ package com.game.deck.occurrences;
 
 import com.game.deck.equipment.TarotCards;
 import com.game.deck.model.GameState;
+import com.game.deck.model.GameState.StatusDuration;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -131,6 +132,7 @@ public class AbsurdistToyBoxOccurrence extends Occurrence {
 
     private boolean resolveGentleChoice(GameState state) {
         state.addExtraDiscard(1);
+        state.addOccurrenceStatus("+1 Discard (this round)", StatusDuration.ROUND);
         List<TarotCards> tarotOffers = TarotCards.createShopOffers(1);
         if (tarotOffers.isEmpty()) {
             throw new IllegalStateException("No Tarot cards are registered for the toy box reward.");
@@ -146,12 +148,14 @@ public class AbsurdistToyBoxOccurrence extends Occurrence {
         if (ThreadLocalRandom.current().nextInt(100) < 70) {
             state.addCash(20);
             state.addBaseChips(15);
+            state.addOccurrenceStatus("+15 Base Chips (this run)", StatusDuration.RUN);
             System.out.println("[ABSURDIST TOY BOX] Jackpot: +$20 Cash and +15 Base Chips.");
             return new GambleOutcome(true);
         }
 
         state.loseCash(5);
         state.changeDiscards(-1);
+        state.addOccurrenceStatus("-1 Discard (this round)", StatusDuration.ROUND);
         System.out.println("[ABSURDIST TOY BOX] The box bites: -$5 Cash and -1 Discard.");
         return new GambleOutcome(false);
     }

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 public class GameState {
-    // [CONFIG: TWEAK SCORE VALUES HERE]
+    // [TWEAK SCORE VALUES HERE]
     // Each array element is the target for one ante; add a value to extend the
     // table, or change getTargetScoreForAnte() for a different late-run policy.
     private static final long[] ANTE_TARGET_SCORES = {
@@ -44,10 +44,19 @@ public class GameState {
     private final List<Joker> ownedJokers;
     private final List<TarotCards> ownedTarotCards;
     private final List<Item> ownedItems;
+    private final List<OccurrenceStatus> occurrenceStatuses = new ArrayList<>();
     private final List<Runnable> stateChangeListeners = new ArrayList<>();
     private static final int MAX_JOKERS = 3;
     private static final int MAX_TAROT_CARDS = 2;
     private static final int MAX_ITEMS = 6;
+
+    public enum StatusDuration {
+        ROUND,
+        RUN
+    }
+
+    public record OccurrenceStatus(String description, StatusDuration duration) {
+    }
 
     public GameState() {
         // [RUN INITIALIZATION]
@@ -73,6 +82,7 @@ public class GameState {
         this.ownedJokers.clear();
         this.ownedTarotCards.clear();
         this.ownedItems.clear();
+        this.occurrenceStatuses.clear();
         deck.resetToStandardDeck();
         System.out.println("[STATE] New run ready: jokers and Tarots cleared, "
                 + deck.totalCards() + " run cards available. Shop is open before the first round.");
@@ -121,6 +131,7 @@ public class GameState {
         // [ROUND END]
         int earned = 3 + handsRemaining;
         cash += earned;
+        occurrenceStatuses.removeIf(status -> status.duration() == StatusDuration.ROUND);
         // Drop the round hand so shop-phase Tarot or UI actions cannot reach
         // stale cards that were already returned to the run deck.
         hand.clear();
@@ -281,6 +292,19 @@ public class GameState {
         handsRemaining = Math.max(0, handsRemaining + amount);
         notifyStateChanged();
     }
+
+    public List<OccurrenceStatus> getOccurrenceStatuses() {
+        return Collections.unmodifiableList(occurrenceStatuses);
+    }
+
+    public void addOccurrenceStatus(String description, StatusDuration duration) {
+        if (description == null || description.isBlank() || duration == null) {
+            throw new IllegalArgumentException("Occurrence status requires a description and duration.");
+        }
+        occurrenceStatuses.add(new OccurrenceStatus(description, duration));
+        notifyStateChanged();
+    }
+
     public long getTargetScore() { return targetScore; }
     public long getCurrentScore() { return currentScore; }
     public int getMaxHandSize() { return maxHandSize; }

@@ -60,6 +60,37 @@
     -fx-text-fill: #fde047;
 }
 
+.status-effects-card {
+    -fx-padding: 12px;
+}
+
+.status-effects-scroll {
+    -fx-background-color: rgba(15, 23, 42, 0.9);
+    -fx-background: rgba(15, 23, 42, 0.9);
+    -fx-border-color: rgba(148, 163, 184, 0.25);
+    -fx-border-radius: 5px;
+    -fx-padding: 3px;
+}
+
+.status-effects-list {
+    -fx-background-color: transparent;
+    -fx-padding: 5px;
+}
+
+.status-effect-entry,
+.status-effect-empty {
+    -fx-font-size: 18px;
+    -fx-text-fill: #cbd5e1;
+}
+
+.status-effect-positive {
+    -fx-text-fill: #86efac;
+}
+
+.status-effect-negative {
+    -fx-text-fill: #fca5a5;
+}
+
 .resource-badge {
     -fx-background-color: rgba(30, 41, 59, 0.95);
     -fx-background-radius: 6px;

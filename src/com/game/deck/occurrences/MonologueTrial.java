@@ -2,6 +2,7 @@ package com.game.deck.occurrences;
 
 import com.game.deck.equipment.Joker;
 import com.game.deck.model.GameState;
+import com.game.deck.model.GameState.StatusDuration;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -225,6 +226,7 @@ public class MonologueTrial extends Occurrence {
     ) {
         // Phase Two
         state.deductBaseChips(10);
+        state.addOccurrenceStatus("-10 Base Chips (run)", StatusDuration.RUN);
         currentPhase = Phase.PHASE_2A_SCAM;
         currentMonologueText = PHASE_2A_SCAM_TEXT;
 
@@ -384,6 +386,7 @@ public class MonologueTrial extends Occurrence {
     @Override
     public void onFail(GameState state) {
         state.deductBaseChips(10);
+        state.addOccurrenceStatus("-10 Base Chips (this run)", StatusDuration.RUN);
         System.out.println("[RESULT] Monologue Trial Scam! Deducted 10 Base Chips.");
     }
 

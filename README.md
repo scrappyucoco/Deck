@@ -34,6 +34,8 @@ pre-round events to prepare for the next hand.
   how a card participates in scoring.
 - **Occurrences:** Choose one of two event offers before a round. Some resolve
   immediately; others present an interactive choice with rewards or penalties.
+  Persistent run effects and temporary round buffs or debuffs appear in the
+  Status Effects panel.
 - **Run progression:** Meet each ante's score target to advance through the run.
 
 ## Code Structure

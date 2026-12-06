@@ -2,6 +2,7 @@ package com.game.deck.occurrences;
 
 import com.game.deck.equipment.Joker;
 import com.game.deck.model.GameState;
+import com.game.deck.model.GameState.StatusDuration;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -34,6 +35,7 @@ public class OverworkedGeniusOccurrence extends Occurrence {
     public void onPass(GameState state) {
         state.addCash(12);
         state.addBaseChips(10);
+        state.addOccurrenceStatus("+10 Base Chips (run)", StatusDuration.RUN);
     }
 
     @Override
@@ -145,6 +147,7 @@ public class OverworkedGeniusOccurrence extends Occurrence {
         }
 
         state.changeHands(-1);
+        state.addOccurrenceStatus("-1 Hand (this round)", StatusDuration.ROUND);
         System.out.println("[OVERWORKED GENIUS] The paradox collapses. Lost 1 hand.");
         return new ChaosOutcome(false, false);
     }

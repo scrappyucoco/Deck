@@ -1,6 +1,7 @@
 package com.game.deck.occurrences;
 
 import com.game.deck.model.GameState;
+import com.game.deck.model.GameState.StatusDuration;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -126,11 +127,13 @@ public class QuantumBoxOccurrence extends Occurrence {
     private void openBox(GameState state) {
         state.changeHands(1);
         state.addCash(10);
+        state.addOccurrenceStatus("+1 Hand (this round)", StatusDuration.ROUND);
         System.out.println("[QUANTUM BOX] Wave function collapsed: +1 Hand and +$10 Cash.");
     }
 
     private boolean absorbSuperposition(GameState state) {
         state.addBaseMult(2);
+        state.addOccurrenceStatus("+2 Base Mult (this run)", StatusDuration.RUN);
         boolean feeCharged = ThreadLocalRandom.current().nextBoolean();
         if (feeCharged) {
             state.loseCash(5);

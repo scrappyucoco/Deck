@@ -1,6 +1,7 @@
 package com.game.deck.occurrences;
 
 import com.game.deck.model.GameState;
+import com.game.deck.model.GameState.StatusDuration;
 
 public class RandomEvent extends Occurrence {
     public RandomEvent() {
@@ -18,6 +19,7 @@ public class RandomEvent extends Occurrence {
             System.out.println("[EVENT RESULT] Windfall! Gained +$10 Cash.");
         } else {
             state.addExtraDiscard(1);
+            state.addOccurrenceStatus("+1 Discard (this round)", StatusDuration.ROUND);
             System.out.println("[EVENT RESULT] Tactical Foresight! Granted +1 Extra Discard.");
         }
     }

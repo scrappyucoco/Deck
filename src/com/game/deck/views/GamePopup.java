@@ -5,7 +5,11 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
+import javafx.animation.FadeTransition;
+import javafx.animation.ParallelTransition;
 import javafx.animation.PauseTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -108,20 +112,52 @@ public final class GamePopup {
         visibleNotifications.add(notification);
         popupStack.getChildren().add(notification.view);
         layoutPopupStack();
-        notification.timer.playFromStart();
+
+        ScaleTransition scale = new ScaleTransition(Duration.seconds(0.25), notification.view);
+        scale.setFromX(0);
+        scale.setToX(1);
+
+        TranslateTransition translate = new TranslateTransition(Duration.seconds(0.25), notification.view);
+        translate.setFromX(notification.view.getLayoutBounds().getWidth()/-2);
+        translate.setToX(0);
+
+        FadeTransition fade = new FadeTransition(Duration.seconds(0.25), notification.view);
+        fade.setFromValue(0);
+        fade.setToValue(1);
+
+        ParallelTransition parallel = new ParallelTransition(scale, fade, translate);
+        parallel.setOnFinished(
+            event -> {
+                notification.timer.playFromStart();
+            }
+        );
+        parallel.play();
     }
 
     private void dismiss(Notification notification) {
         notification.timer.stop();
-        if (!visibleNotifications.remove(notification)) {
-            queuedNotifications.remove(notification);
-            return;
-        }
-        popupStack.getChildren().remove(notification.view);
-        layoutPopupStack();
-        if (!queuedNotifications.isEmpty()) {
-            show(queuedNotifications.removeFirst());
-        }
+        TranslateTransition translate = new TranslateTransition(Duration.seconds(0.25), notification.view);
+        translate.setByX(50);
+
+        FadeTransition fade = new FadeTransition(Duration.seconds(0.25), notification.view);
+        fade.setFromValue(1);
+        fade.setToValue(0);
+
+        ParallelTransition parallel = new ParallelTransition(translate, fade);
+        parallel.setOnFinished(
+            event -> {
+                if (!visibleNotifications.remove(notification)) {
+                    queuedNotifications.remove(notification);
+                    return;
+                }
+                popupStack.getChildren().remove(notification.view);
+                layoutPopupStack();
+                if (!queuedNotifications.isEmpty()) {
+                    show(queuedNotifications.removeFirst());
+                }
+            }
+        );
+        parallel.play();
     }
 
     private void layoutPopupStack() {

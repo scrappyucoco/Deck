@@ -32,12 +32,8 @@ public enum Enchantment {
         this.overlayAssetPath = overlayAssetPath;
     }
 
-    /**
-     * Performs the ge\1 \2escription operation.
-     */
+    // Returns the description.
     public String getDescription() { return description; }
-    /**
-     * Performs the ge\1 \2verla\1 \2sse\1 \2ath operation.
-     */
+    // Returns the overlay asset path.
     public String getOverlayAssetPath() { return overlayAssetPath; }
 }

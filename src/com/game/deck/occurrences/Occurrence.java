@@ -35,9 +35,7 @@ public abstract class Occurrence {
     private final String title;
     private final String description;
 
-    /**
-     * Performs the occurrence operation.
-     */
+    // Creates an occurrence.
     public Occurrence(String title, String description) {
         this.title = title;
         this.description = description;
@@ -46,27 +44,17 @@ public abstract class Occurrence {
     // [HOOK: ADD CUSTOM OCCURRENCES/EVENTS]
     // Create class MyOccurrence extends Occurrence and implement these three
     // lifecycle methods, then invoke execute(state) from a round controller.
-    /**
-     * Performs the execute operation.
-     */
+    // Executes this occurrence.
     public abstract void execute(GameState state);
-    /**
-     * Performs the o\1 \2ass operation.
-     */
+    // Applies this occurrence's success effect.
     public abstract void onPass(GameState state);
-    /**
-     * Performs the o\1 \2ail operation.
-     */
+    // Applies this occurrence's failure effect.
     public abstract void onFail(GameState state);
 
-    /**
-     * Performs the i\1 \2nteractive operation.
-     */
+    // Returns whether this occurrence requires player interaction.
     public boolean isInteractive() { return false; }
 
-    /**
-     * Performs the creat\1 \2iew operation.
-     */
+    // Creates the occurrence view.
     public Node createView(GameState state, Runnable onComplete) { return null; }
 
     protected static void configureOccurrenceButton(Button button) {
@@ -79,9 +67,7 @@ public abstract class Occurrence {
         });
     }
 
-    /**
-     * Performs the creat\1 \2ando\1 \2ffers operation.
-     */
+    // Creates random occurrence offers.
     public static List<Occurrence> createRandomOffers(int count) {
         if (count < 1) throw new IllegalArgumentException("Occurrence offer count must be positive");
         List<Supplier<? extends Occurrence>> pool = new ArrayList<>(OCCURRENCE_POOL);
@@ -94,12 +80,8 @@ public abstract class Occurrence {
         return List.copyOf(offers);
     }
 
-    /**
-     * Performs the ge\1 \2itle operation.
-     */
+    // Returns the title.
     public String getTitle() { return title; }
-    /**
-     * Performs the ge\1 \2escription operation.
-     */
+    // Returns the description.
     public String getDescription() { return description; }
 }

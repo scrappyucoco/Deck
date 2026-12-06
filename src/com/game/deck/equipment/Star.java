@@ -15,18 +15,14 @@ import java.util.List;
  */
 public class Star extends TarotCards{
     private static final int MAX_NUMBER_CARDS = 3;
-    /**
-     * Performs the star operation.
-     */
+    // Creates a Star item.
     public Star(){
         super("The Star", "Transform up to 3 Cards into a Diamond Suit",
                 "star_placeholder", 5, 4, MAX_NUMBER_CARDS);
     }
 
     @Override 
-    /**
-     * Performs the appl\1 \2ffect operation.
-     */
+    // Applies effect.
         protected void applyEffect(GameState state, List<Card> selectedCard){
             int transformed = 0;
             for(Card card: selectedCard){

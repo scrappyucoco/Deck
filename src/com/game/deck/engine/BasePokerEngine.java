@@ -1,10 +1,5 @@
 package com.game.deck.engine;
 
-/**
- * Contains the BasePokerEngine source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
-
 import com.game.deck.equipment.Joker;
 import com.game.deck.model.Card;
 import com.game.deck.model.Enchantment;
@@ -13,20 +8,16 @@ import com.game.deck.model.PokerHand;
 import java.util.ArrayList;
 import java.util.List;
 
-/*
- * BasePokerEngine is the lightweight Engine scorer used by UI previews.
- * It evaluates played cards without mutating consumable Joker/Item state;
- * ScoringEngine is the authoritative full four-stage execution path.
- */
+// BasePokerEngine is the Engine scorer smth.
+// It evaluates played cards without mutating jokers or bonuses state;
+
 public final class BasePokerEngine {
     private BasePokerEngine() {
     }
+     // ScoreResult ithe engine for the labels and stuff.
+     // It separates hand-base chips from played-card chips so the View can
+     // show score without reaching into ScoringContext.
 
-    /*
-     * ScoreResult is an immutable Engine snapshot used by preview labels.
-     * It separates hand-base chips from played-card chips so the View can
-     * explain score composition without reaching into ScoringContext.
-     */
     public static final class ScoreResult {
         public final PokerHand handType;
         public final long baseChips;
@@ -35,9 +26,7 @@ public final class BasePokerEngine {
         public final double mult;
         public final long finalScore;
 
-    /**
-     * Performs the scor\1 \2esult operation.
-     */
+    // Creates a score.
         public ScoreResult(PokerHand handType, long baseChips, long cardChips, double mult) {
             this.handType = handType;
             this.baseChips = baseChips;
@@ -48,18 +37,14 @@ public final class BasePokerEngine {
         }
     }
 
-    /**
-     * Performs the evaluat\1 \2n\1 \2core operation.
-     */
+    // Evaluates and scores the played cards.
     public static ScoreResult evaluateAndScore(List<Card> playedCards) {
         return evaluateAndScore(playedCards, null);
     }
 
-    /**
-     * Performs the evaluat\1 \2n\1 \2core operation.
-     */
+    // Evaluates and scores the played cards.
     public static ScoreResult evaluateAndScore(List<Card> playedCards, GameState gameState) {
-        // --- INPUT NORMALIZATION ---
+        // --- NORMALIZATION ---
         if (playedCards == null || playedCards.isEmpty()) {
             return new ScoreResult(PokerHand.HIGH_CARD, 0, 0, 0);
         }
@@ -74,7 +59,10 @@ public final class BasePokerEngine {
             return new ScoreResult(PokerHand.HIGH_CARD, 0, 0, 0);
         }
 
-        PokerHand handType = PokerEvaluator.evaluate(validCards, activeJokers);
+        PokerEvaluator.HandEvaluation evaluation =
+                PokerEvaluator.evaluate(validCards, activeJokers);
+        PokerHand handType = evaluation.handType();
+        List<Card> scoringCards = evaluation.scoringCards();
         long startingBaseChips = Math.max(
                 0,
                 handType.getChips() + (gameState == null ? 0 : gameState.getBaseChipsModifier()));
@@ -82,8 +70,6 @@ public final class BasePokerEngine {
                 + (gameState == null ? 0 : gameState.getBaseMultModifier());
         ScoringContext context = new ScoringContext(
                 startingBaseChips, startingBaseMult, handType, gameState, true, validCards);
-        // [CUSTOMIZATION: ADD NEW JOKERS HERE]
-        // Preview the same hand-base hook used by the authoritative scorer.
         if (activeJokers != null) {
             for (Joker joker : activeJokers) {
                 if (joker != null) {
@@ -95,8 +81,9 @@ public final class BasePokerEngine {
             if (card.isDebuffed()) {
                 continue;
             }
-            long rankChips = card.getChipValue();
-            context.addChips(rankChips);
+            if (scoringCards.contains(card) || card.getEnchantment() == Enchantment.STONE) {
+                context.addChips(card.getChipValue());
+            }
             // [EXTENSION: CARD ENCHANTMENTS]
             // Add preview-only handling here for a new Enchantment enum value;
             // mirror the authoritative behavior in ScoringEngine afterward.

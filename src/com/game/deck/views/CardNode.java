@@ -35,16 +35,12 @@ public class CardNode extends StackPane {
     private final Card card;
     private boolean selected;
 
-    /**
-     * Performs the card node operation.
-     */
+    // Creates a card view.
     public CardNode(Card card) {
         this(card, card.getAssetPath());
     }
 
-    /**
-     * Performs the card node operation.
-     */
+    // Creates a card view.
     public CardNode(Card card, String imagePath) {
         // --- CARD VISUAL CONSTRUCTION ---
         this.card = Objects.requireNonNull(card, "card");
@@ -121,16 +117,12 @@ public class CardNode extends StackPane {
         return null;
     }
 
-    /**
-     * Performs the toggle selection operation.
-     */
+    // Toggles this card view selection.
     public void toggleSelection() {
         setSelected(!selected);
     }
 
-    /**
-     * Performs the selected operation.
-     */
+    // Sets whether this card view is selected.
     public void setSelected(boolean selected) {
         // --- SELECTION STATE ---
         if (this.selected == selected) {
@@ -152,16 +144,12 @@ public class CardNode extends StackPane {
                 selected);
     }
 
-    /**
-     * Performs the get card operation.
-     */
+    // Returns the card represented by this view.
     public Card getCard() {
         return card;
     }
 
-    /**
-     * Performs the is selected operation.
-     */
+    // Returns whether this card is selected.
     public boolean isSelected() {
         return selected;
     }

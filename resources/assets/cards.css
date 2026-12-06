@@ -27,17 +27,17 @@
 
 /* Inner Text & Typography */
 .card-rank-text {
-    -fx-font-size: 16px;
+    -fx-font-size: 17.6px;
     -fx-font-weight: bold;
 }
 
 .card-suit-text {
-    -fx-font-size: 12px;
+    -fx-font-size: 13.2px;
 }
 
 .card-enhancement-badge,
 .card-Enchantment-badge {
-    -fx-font-size: 10px;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-text-fill: #27ae60;
     -fx-background-color: #e8f8f5;

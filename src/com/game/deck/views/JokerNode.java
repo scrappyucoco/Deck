@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Button;
@@ -33,8 +34,8 @@ import javafx.scene.layout.VBox;
  * and participates in JavaFX drag-and-drop ordering managed by GameView.
  */
 public class JokerNode extends StackPane {
-    public static final double CARD_WIDTH = 150.0;
-    public static final double CARD_HEIGHT = 210.0;
+    public static final double CARD_WIDTH = 198.0;
+    public static final double CARD_HEIGHT = 277.2;
     private static final Rectangle2D SPRITE_VIEWPORT = new Rectangle2D(38, 0, 180, 256);
     private static final int MAX_SOCKETS = 2;
     private final Tooltip description;
@@ -43,16 +44,12 @@ public class JokerNode extends StackPane {
     private final Map<Button, ImageView> socketNodes = new LinkedHashMap<>();
     private final VBox buttons = new VBox(3);
 
-    /**
-     * Performs the joke\1 \2ode operation.
-     */
+    // Creates a Joker view.
     public JokerNode(Joker joker) {
         this(joker, null);
     }
 
-    /**
-     * Performs the joke\1 \2ode operation.
-     */
+    // Creates a Joker view.
     public JokerNode(Joker joker, Runnable sellAction) {
         // --- JOKER VISUAL CONSTRUCTION ---
         this.joker = joker;
@@ -89,6 +86,9 @@ public class JokerNode extends StackPane {
 
         Label nameLabel = new Label(joker.getName());
         nameLabel.getStyleClass().add("equipment-name");
+        if (sellAction != null) {
+            nameLabel.getStyleClass().add("owned-equipment-name");
+        }
         nameLabel.setMouseTransparent(true);
         VBox details = new VBox(nameLabel);
         details.setAlignment(Pos.BOTTOM_CENTER);
@@ -113,6 +113,7 @@ public class JokerNode extends StackPane {
             socketNodes.put(unequip, socket);
         });
         socketGroup.setSpacing(5);
+        socketGroup.setPadding(new Insets(8));
         socketGroup.setAlignment(Pos.BOTTOM_LEFT);
         getChildren().add(socketGroup);
         updateSockets();
@@ -261,9 +262,7 @@ public class JokerNode extends StackPane {
         }
     }
 
-    /**
-     * Performs the ge\1 \2oker operation.
-     */
+    // Returns the joker.
     public Joker getJoker() {
         return joker;
     }

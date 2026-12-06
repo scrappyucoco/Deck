@@ -1,20 +1,12 @@
 package com.game.deck.model;
 
-/**
- * Contains the PokerHand source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
 
-/*
- * PokerHand is the model catalog of recognized poker combinations.
- * PokerEvaluator selects an entry; scoring engines read its base chips/mult;
- * the level field provides a future Planet/Tome progression hook.
- */
+// PokerHand is the model reference.
+// PokerEvaluator selects and identifies a hand; scoring engines read its base chips/mult;
+
 public enum PokerHand {
-    // ==========================================
-    // [CONFIG: TWEAK SCORE VALUES HERE]
-    // Each entry is NAME("display name", base chips, base multiplier); level
-    // scaling is implemented by getChips() and getMult() below.
+
+    // [TWEAK SCORE VALUES HERE]
     HIGH_CARD("High Card", 3, 1),
     PAIR("Pair", 4, 2),
     TWO_PAIR("Two Pair", 5, 2),
@@ -40,26 +32,15 @@ public enum PokerHand {
         this.level = 1;
     }
 
-    // [CONFIG: TWEAK SCORE VALUES HERE]
     // Change the per-level chip/multiplier increments here to tune progression.
-    /**
-     * Performs the ge\1 \2hips operation.
-     */
+    // Returns the chips.
     public int getChips() { return baseChips + ((level - 1) * 15); }
-    /**
-     * Performs the ge\1 \2ult operation.
-     */
+    // Returns the mult.
     public int getMult() { return baseMult + ((level - 1) * 2); }
-    /**
-     * Performs the leve\1 \2p operation.
-     */
+    // Increases the hand level.
     public void levelUp() { this.level++; }
-    /**
-     * Performs the ge\1 \2evel operation.
-     */
+    // Returns the level.
     public int getLevel() { return level; }
-    /**
-     * Performs the ge\1 \2ispla\1 \2ame operation.
-     */
+    // Returns the display name.
     public String getDisplayName() { return displayName; }
 }

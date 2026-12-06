@@ -18,9 +18,7 @@ public final class Shop {
     private Shop() {
     }
 
-    /**
-     * Performs the purchas\1 \2oker operation.
-     */
+    // Purchases a Joker from the shop.
     public static boolean purchaseJoker(GameState state, Joker joker)
             throws InvalidGameActionException {
         // [CUSTOMIZATION: ADD NEW JOKERS HERE]
@@ -51,9 +49,7 @@ public final class Shop {
         return true;
     }
 
-    /**
-     * Performs the purchas\1 \2aro\1 \2ard operation.
-     */
+    // Purchases a Tarot card from the shop.
     public static boolean purchaseTarotCard(GameState state, TarotCards tarotCard)
             throws InvalidGameActionException {
         if (state == null) {
@@ -84,9 +80,7 @@ public final class Shop {
         return true;
     }
 
-    /**
-     * Performs the purchase item operation.
-     */
+    // Purchases an item from the shop.
     public static boolean purchaseItem(GameState state, Item item)
             throws InvalidGameActionException {
         if (state == null) {

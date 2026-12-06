@@ -26,22 +26,18 @@ import java.util.Objects;
  * View for a shop-offered or owned Tarot consumable.
  */
 public class TarotNode extends StackPane {
-    public static final double CARD_WIDTH = 150.0;
-    public static final double CARD_HEIGHT = 210.0;
+    public static final double CARD_WIDTH = 198.0;
+    public static final double CARD_HEIGHT = 277.2;
     private static final Rectangle2D SPRITE_VIEWPORT = new Rectangle2D(38, 0, 180, 256);
     private final TarotCards tarotCard;
     private final Button sellButton;
 
-    /**
-     * Performs the tarot node operation.
-     */
+    // Creates a Tarot card view.
     public TarotNode(TarotCards tarotCard) {
         this(tarotCard, null, null);
     }
 
-    /**
-     * Performs the tarot node operation.
-     */
+    // Creates a Tarot card view.
     public TarotNode(TarotCards tarotCard, Runnable useAction, Runnable sellAction) {
         this.tarotCard = Objects.requireNonNull(tarotCard, "tarotCard");
         setMinSize(CARD_WIDTH, CARD_HEIGHT);
@@ -78,6 +74,9 @@ public class TarotNode extends StackPane {
         }
         Label nameLabel = new Label(tarotCard.getName());
         nameLabel.getStyleClass().add("equipment-name");
+        if (sellAction != null || useAction != null) {
+            nameLabel.getStyleClass().add("owned-equipment-name");
+        }
         nameLabel.setMouseTransparent(true);
         StackPane.setAlignment(nameLabel, Pos.BOTTOM_CENTER);
         artwork.getChildren().add(nameLabel);
@@ -122,9 +121,7 @@ public class TarotNode extends StackPane {
         }
     }
 
-    /**
-     * Performs the get tarot card operation.
-     */
+    // Returns the Tarot card represented by this view.
     public TarotCards getTarotCard() {
         return tarotCard;
     }

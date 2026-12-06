@@ -28,6 +28,17 @@ public class GamePopup {
         this.rootNode = Objects.requireNonNull(rootNode, "rootNode");
     }
 
+    public void closeAll() {
+        for (Popup popup : popups) {
+            popup.hide();
+        }
+        for (Popup popup : extraPopups) {
+            popup.hide();
+        }
+        popups.clear();
+        extraPopups.clear();
+    }
+
     public void createPopup(String header, String message){
         createPopup(header, message, null);
     }

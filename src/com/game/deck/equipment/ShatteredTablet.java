@@ -12,17 +12,13 @@ import com.game.deck.engine.ScoringContext;
  * Joker removes consumable sockets after evaluation completes.
  */
 public class ShatteredTablet extends Item {
-    /**
-     * Performs the shattere\1 \2ablet operation.
-     */
+    // Creates a Shattered Tablet.
     public ShatteredTablet() {
         super("Shattered Tablet", "Doubles Base Chips (Single-Use)", ItemRarity.RARE, true, "shattered_tablet");
     }
 
     @Override
-    /**
-     * Performs the o\1 \2oke\1 \2rigger operation.
-     */
+    // Applies this item's Joker-trigger effect.
     public void onJokerTrigger(ScoringContext ctx) {
         ctx.multiplyChips(2.0);
         System.out.println("       [ITEM: Shattered Mirror] x2 Base Chips -> Consumed & Shattered!");

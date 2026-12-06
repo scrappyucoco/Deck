@@ -62,9 +62,7 @@ public class GameState {
     private static final int MAX_TAROT_CARDS = 2;
     private static final int MAX_ITEMS = 6;
 
-    /**
-     * Performs the game state operation.
-     */
+    // Creates a game state.
     public GameState() {
         // --- RUN INITIALIZATION ---
         this.deck = new Deck();
@@ -76,12 +74,10 @@ public class GameState {
         startNewRun();
     }
 
-    /**
-     * Performs the start new run operation.
-     */
+    // Starts a new run.
     public void startNewRun() {
         this.ante = 1;
-        this.cash = 4;
+        this.cash = 400;
         this.baseChipsModifier = 0;
         this.baseMultModifier = 0;
         this.inSpecialChallenge = false;
@@ -98,9 +94,7 @@ public class GameState {
         notifyStateChanged();
     }
 
-    /**
-     * Performs the start round operation.
-     */
+    // Starts a round.
     public void startRound(long targetScore, int hands, int discards)
             throws InvalidGameActionException {
         // --- ROUND LIFECYCLE ---
@@ -125,9 +119,7 @@ public class GameState {
         notifyStateChanged();
     }
 
-    /**
-     * Performs the start next round operation.
-     */
+    // Starts the next round.
     public void startNextRound() throws InvalidGameActionException {
         if (roundActive) {
             throw new InvalidGameActionException(
@@ -142,9 +134,7 @@ public class GameState {
         }
     }
 
-    /**
-     * Performs the end round operation.
-     */
+    // Ends the current round.
     public void endRound() {
         // --- ROUND END ---
         int earned = 3 + handsRemaining;
@@ -157,9 +147,7 @@ public class GameState {
         notifyStateChanged();
     }
 
-    /**
-     * Performs the refill hand operation.
-     */
+    // Refills the hand from the deck.
     public void refillHand() throws InvalidGameActionException {
         int needed = maxHandSize - hand.size();
         if (needed > 0) {
@@ -168,12 +156,7 @@ public class GameState {
         }
     }
 
-    /**
-     * Performs the play selected cards operation.
-     *
-     * @throws InvalidGameActionException when the round is inactive, no hands
-     *         remain, or the selection is not 1-5 cards from the hand
-     */
+    // Plays the selected cards.
     public void playSelectedCards(List<Card> selected) throws InvalidGameActionException {
         // --- PLAYER ACTIONS ---
         if (!roundActive) {
@@ -190,12 +173,9 @@ public class GameState {
         notifyStateChanged();
     }
 
-    /**
-     * Performs the discar\1 \2electe\1 \2ards operation.
-     *
-     * @throws InvalidGameActionException when the round is inactive, no
-     *         discards remain, or the selection is not 1-5 cards from the hand
-     */
+    // Discards the selected cards.
+    // Throws InvalidGameActionException when the round is inactive, no discards remain,
+    // or the selection is invalid or contains other than 1-5 cards from the hand.
     public void discardSelectedCards(List<Card> selected) throws InvalidGameActionException {
         if (!roundActive) {
             throw new InvalidGameActionException("Cannot discard cards while no round is active.");
@@ -212,9 +192,7 @@ public class GameState {
         notifyStateChanged();
     }
 
-    /**
-     * Performs the ad\1 \2ash operation.
-     */
+    // Adds cash.
     public void addCash(int amount) {
         // --- ECONOMY ---
         this.cash += amount;
@@ -222,9 +200,7 @@ public class GameState {
         notifyStateChanged();
     }
 
-    /**
-     * Performs the deduc\1 \2ash operation.
-     */
+    // Deducts cash.
     public boolean deductCash(int amount) {
         if (this.cash >= amount) {
             this.cash -= amount;
@@ -325,45 +301,25 @@ public class GameState {
         return Joker.createRandomJoker();
     }
 
-    /**
-     * Performs the ge\1 \2nte operation.
-     */
+    // Returns the ante.
     public int getAnte() { return ante; }
-    /**
-     * Performs the se\1 \2nte operation.
-     */
+    // Sets the ante.
     public void setAnte(int ante) { this.ante = ante; }
-    /**
-     * Performs the ge\1 \2ash operation.
-     */
+    // Returns the cash.
     public int getCash() { return cash; }
-    /**
-     * Performs the ge\1 \2and\1 \2emaining operation.
-     */
+    // Returns the hands remaining.
     public int getHandsRemaining() { return handsRemaining; }
-    /**
-     * Performs the us\1 \2and operation.
-     */
+    // Consumes one remaining hand.
     public void useHand() { if (handsRemaining > 0) handsRemaining--; }
-    /**
-     * Performs the rese\1 \2ands operation.
-     */
+    // Resets hands.
     public void resetHands() { this.handsRemaining = 4; }
-    /**
-     * Performs the ge\1 \2iscard\1 \2emaining operation.
-     */
+    // Returns the discards remaining.
     public int getDiscardsRemaining() { return discardsRemaining; }
-    /**
-     * Performs the us\1 \2iscard operation.
-     */
+    // Consumes one remaining discard.
     public void useDiscard() { if (discardsRemaining > 0) discardsRemaining--; }
-    /**
-     * Performs the rese\1 \2iscards operation.
-     */
+    // Resets discards.
     public void resetDiscards() { this.discardsRemaining = 3; }
-    /**
-     * Performs the ad\1 \2xtr\1 \2iscard operation.
-     */
+    // Adds the requested number of extra discards.
     public void addExtraDiscard(int count) {
         this.discardsRemaining += count;
         notifyStateChanged();
@@ -378,21 +334,13 @@ public class GameState {
         handsRemaining = Math.max(0, handsRemaining + amount);
         notifyStateChanged();
     }
-    /**
-     * Performs the ge\1 \2arge\1 \2core operation.
-     */
+    // Returns the target score.
     public long getTargetScore() { return targetScore; }
-    /**
-     * Performs the ge\1 \2urren\1 \2core operation.
-     */
+    // Returns the current score.
     public long getCurrentScore() { return currentScore; }
-    /**
-     * Performs the ge\1 \2a\1 \2an\1 \2ize operation.
-     */
+    // Returns the max hand size.
     public int getMaxHandSize() { return maxHandSize; }
-    /**
-     * Performs the se\1 \2a\1 \2an\1 \2ize operation.
-     */
+    // Sets the max hand size.
     public void setMaxHandSize(int maxHandSize) throws InvalidGameActionException {
         if (maxHandSize < 1) {
             throw new InvalidGameActionException(
@@ -401,9 +349,7 @@ public class GameState {
         this.maxHandSize = maxHandSize;
         refillHand();
     }
-    /**
-     * Performs the ad\1 \2core operation.
-     */
+    // Adds score.
     public void addScore(long points) {
         // --- SCORE STATE ---
         if (points < 0) {
@@ -424,21 +370,13 @@ public class GameState {
         currentScore = Math.max(0, currentScore - points);
         notifyStateChanged();
     }
-    /**
-     * Performs the i\1 \2oun\1 \2on operation.
-     */
+    // Returns whether the round target has been reached.
     public boolean isRoundWon() { return currentScore >= targetScore; }
-    /**
-     * Performs the i\1 \2am\1 \2ver operation.
-     */
+    // Returns whether the game is over.
     public boolean isGameOver() { return handsRemaining <= 0 && !isRoundWon(); }
-    /**
-     * Performs the ge\1 \2urren\1 \2lin\1 \2arget operation.
-     */
+    // Returns the current blind target.
     public long getCurrentBlindTarget() { return targetScore; }
-    /**
-     * Performs the se\1 \2urren\1 \2lin\1 \2arget operation.
-     */
+    // Sets the current blind target.
     public void setCurrentBlindTarget(long target) {
         if (target < 0) {
             throw new IllegalArgumentException("Target cannot be negative");
@@ -446,9 +384,7 @@ public class GameState {
         this.targetScore = target;
     }
 
-    /**
-     * Performs the ge\1 \2arge\1 \2cor\1 \2o\1 \2nte operation.
-     */
+    // Returns the target score for the requested ante.
     public static long getTargetScoreForAnte(int ante) {
         if (ante < 1) {
             throw new IllegalArgumentException("Ante must be at least 1");
@@ -493,54 +429,34 @@ public class GameState {
                 + removedFromHand + " | runDeckRemoved=" + removedFromDeck);
         return removedFromDeck;
     }
-    /**
-     * Performs the ge\1 \2eck operation.
-     */
+    // Returns the deck.
     public Deck getDeck() { return deck; }
-    /**
-     * Performs the i\1 \2oun\1 \2ctive operation.
-     */
+    // Returns whether a round is active.
     public boolean isRoundActive() { return roundActive; }
-    /**
-     * Performs the i\1 \2ho\1 \2ccessible operation.
-     */
+    // Returns whether the shop is accessible.
     public boolean isShopAccessible() { return !roundActive; }
-    /**
-     * Performs the ge\1 \2a\1 \2okers operation.
-     */
+    // Returns the max jokers.
     public int getMaxJokers() { return MAX_JOKERS; }
-    /**
-     * Performs the ge\1 \2a\1 \2aro\1 \2ards operation.
-     */
+    // Returns the max tarot cards.
     public int getMaxTarotCards() { return MAX_TAROT_CARDS; }
-    /**
-     * Performs the ge\1 \2a\1 \2aro\1 \2ards operation.
-     */
+    // Returns the max items.
     public int getMaxItems() { return MAX_ITEMS; }
-    /**
-     * Performs the ge\1 \2wne\1 \2okers operation.
-     */
+    // Returns the owned jokers.
     public List<Joker> getOwnedJokers() {
         return Collections.unmodifiableList(ownedJokers);
     }
 
-    /**
-     * Performs the ge\1 \2wne\1 \2aro\1 \2ards operation.
-     */
+    // Returns the owned tarot cards.
     public List<TarotCards> getOwnedTarotCards() {
         return Collections.unmodifiableList(ownedTarotCards);
     }
 
-    /**
-     * Performs the ge\1 \2wne\1 \2aro\1 \2ards operation.
-     */
+    // Returns the owned items.
     public List<Item> getOwnedItems() {
         return Collections.unmodifiableList(ownedItems);
     }
 
-    /**
-     * Performs the ad\1 \2aro\1 \2ard operation.
-     */
+    // Adds tarot card.
     public boolean addTarotCard(TarotCards tarotCard) {
         if (tarotCard == null || ownedTarotCards.size() >= MAX_TAROT_CARDS) {
             return false;
@@ -552,9 +468,7 @@ public class GameState {
         return true;
     }
 
-    /**
-     * Performs the us\1 \2aro\1 \2ard operation.
-     */
+    // Uses an owned Tarot card.
     public boolean useTarotCard(TarotCards tarotCard, List<Card> selectedCards)
             throws InvalidGameActionException {
         if (tarotCard == null) {
@@ -575,9 +489,7 @@ public class GameState {
         return true;
     }
 
-    /**
-     * Performs the ad\1 \2oker operation.
-     */
+    // Adds joker.
     public boolean addJoker(Joker joker) {
         // [CUSTOMIZATION: ADD NEW JOKERS HERE]
         // Register a concrete Joker instance with addJoker(new MyJoker()) from
@@ -591,9 +503,7 @@ public class GameState {
         return true;
     }
 
-    /**
-     * Performs the ad\1 \2aro\1 \2ard operation.
-     */
+    // Adds item.
     public boolean addItem(Item item) {
         if (item == null || ownedItems.size() >= MAX_ITEMS) {
             return false;
@@ -605,9 +515,7 @@ public class GameState {
         return true;
     }
 
-    /**
-     * Performs the sel\1 \2oker operation.
-     */
+    // Sells joker.
     public boolean sellJoker(Joker joker, int sellValue) {
         if (joker == null || sellValue < 0 || !ownedJokers.remove(joker)) {
             return false;
@@ -617,9 +525,7 @@ public class GameState {
         return true;
     }
 
-    /**
-     * Performs the sel\1 \2oker operation.
-     */
+    // Sells joker.
     public boolean sellJoker(Joker joker) {
         return joker != null && sellJoker(joker, joker.getSellValue());
     }
@@ -650,9 +556,7 @@ public class GameState {
         return item != null && sellItem(item, item.getSellValue());
     }
 
-    /**
-     * Performs the mov\1 \2oker operation.
-     */
+    // Moves joker.
     public void moveJoker(Joker joker, int targetIndex) {
         // Reordering changes left-to-right Stage 4 trigger order.
         int sourceIndex = ownedJokers.indexOf(joker);
@@ -669,9 +573,7 @@ public class GameState {
         notifyStateChanged();
     }
 
-    /**
-     * Performs the socket item to joker operation.
-     */
+    // Sockets an item into a Joker.
     public void socketItemToJoker(Item item, Joker joker)
         throws InvalidGameActionException{
         if(joker.socketItem(item)){
@@ -710,13 +612,9 @@ public class GameState {
             listener.run();
         }
     }
-    /**
-     * Performs the i\1 \2\1 \2pecia\1 \2hallenge operation.
-     */
+    // Returns whether a special challenge is active.
     public boolean isInSpecialChallenge() { return inSpecialChallenge; }
-    /**
-     * Performs the se\1 \2\1 \2pecia\1 \2hallenge operation.
-     */
+    // Sets whether a special challenge is active.
     public void setInSpecialChallenge(boolean active) { this.inSpecialChallenge = active; }
 
     /**

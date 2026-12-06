@@ -1,6 +1,12 @@
 /* Poker Table Felt Background */
+.game-viewport {
+    -fx-background-color:
+        radial-gradient(center 50% 50%, radius 75%,
+            rgba(0, 0, 0, 0) 48%, rgba(0, 0, 0, 0.42) 100%),
+        radial-gradient(center 50% 50%, radius 75%, #1e3a8a, #0f172a);
+}
+
 .poker-table {
-    -fx-background-color: radial-gradient(center 50% 50%, radius 75%, #1e3a8a, #0f172a);
     -fx-padding: 40px;
 }
 
@@ -8,8 +14,8 @@
     -fx-background-color: #0f172a;
     -fx-border-color: #1d4ed8;
     -fx-border-width: 0 2px 0 0;
-    -fx-min-width: 300px;
-    -fx-padding: 20px 14px;
+    -fx-min-width: 330px;
+    -fx-padding: 20px 15.4px;
     -fx-spacing: 15px;
     -fx-pref-height: 10000px;
     -fx-max-height: Infinity;
@@ -20,25 +26,25 @@
     -fx-background-radius: 8px;
     -fx-border-color: rgba(255, 255, 255, 0.16);
     -fx-border-radius: 8px;
-    -fx-padding: 12px;
-    -fx-min-width: 250px;
+    -fx-padding: 12px 13.2px;
+    -fx-min-width: 275px;
 }
 
 .scoreboard-caption,
 .resource-caption {
-    -fx-font-size: 11px;
+    -fx-font-size: 12.1px;
     -fx-font-weight: bold;
     -fx-text-fill: #94a3b8;
 }
 
 .score-target {
-    -fx-font-size: 23px;
+    -fx-font-size: 25.3px;
     -fx-font-weight: bold;
     -fx-text-fill: #60a5fa;
 }
 
 .score-current {
-    -fx-font-size: 23px;
+    -fx-font-size: 25.3px;
     -fx-font-weight: bold;
     -fx-text-fill: #86efac;
 }
@@ -46,23 +52,23 @@
 .cash-card {
     -fx-background-color: rgba(120, 85, 0, 0.34);
     -fx-border-color: #facc15;
-    -fx-padding: 15px 10px 25px 10px;
+    -fx-padding: 15px 11px 25px 11px;
 }
 
 .cash-card .header-stat {
-    -fx-font-size: 22px;
+    -fx-font-size: 24.2px;
     -fx-text-fill: #fde047;
 }
 
 .resource-badge {
     -fx-background-color: rgba(30, 41, 59, 0.95);
     -fx-background-radius: 6px;
-    -fx-padding: 8px 10px;
-    -fx-min-width: 100px;
+    -fx-padding: 8px 11px;
+    -fx-min-width: 110px;
 }
 
 .resource-value {
-    -fx-font-size: 16px;
+    -fx-font-size: 17.6px;
     -fx-font-weight: bold;
     -fx-text-fill: #e2e8f0;
 }
@@ -76,12 +82,12 @@
 }
 
 .score-preview-card .hand-type-label {
-    -fx-font-size: 15px;
+    -fx-font-size: 16.5px;
     -fx-text-fill: #f8fafc;
 }
 
 .score-preview-card .hand-score-label {
-    -fx-font-size: 17px;
+    -fx-font-size: 18.7px;
     -fx-font-weight: bold;
     -fx-text-fill: #facc15;
 }
@@ -92,8 +98,8 @@
 }
 
 .play-hand-button {
-    -fx-font-size: 18px;
-    -fx-padding: 12px 38px;
+    -fx-font-size: 19.8px;
+    -fx-padding: 12px 41.8px;
     -fx-background-color: #16a34a;
     -fx-min-width: 260px;
     -fx-min-height: 58px;
@@ -104,9 +110,9 @@
 }
 
 .btn-danger {
-    -fx-font-size: 14px;
+    -fx-font-size: 15.4px;
     -fx-font-weight: bold;
-    -fx-padding: 10px 18px;
+    -fx-padding: 10px 19.8px;
     -fx-background-color: #dc2626;
     -fx-text-fill: white;
     -fx-background-radius: 6px;
@@ -120,7 +126,8 @@
     -fx-background-color: #facc158a;
     -fx-text-fill: rgb(248, 248, 248);
     -fx-font-weight: bold;
-    -fx-padding: 9px 24px;
+    -fx-font-size: 14.67px;
+    -fx-padding: 9px 26.4px;
     -fx-background-radius: 6px;
     -fx-cursor: hand;
 }
@@ -132,6 +139,11 @@
 .equipment-row {
     -fx-alignment: center;
     -fx-spacing: 24px;
+}
+
+.scoreboard-panel .btn-primary {
+    -fx-font-size: 16.5px;
+    -fx-padding: 10px 26.4px;
 }
 
 .equipment-slot {
@@ -173,33 +185,40 @@
 }
 
 .header-stat {
-    -fx-font-size: 16px;
+    -fx-font-size: 17.6px;
     -fx-font-weight: bold;
     -fx-text-fill: #ffffff;
 }
 
 .stat-label {
-    -fx-font-size: 14px;
+    -fx-font-size: 15.4px;
     -fx-font-weight: bold;
     -fx-text-fill: #ffd700;
 }
 
 .hand-type-label {
-    -fx-font-size: 18px;
+    -fx-font-size: 19.8px;
     -fx-font-weight: bold;
     -fx-text-fill: #ffd700;
 }
 
 .hand-score-label {
-    -fx-font-size: 16px;
+    -fx-font-size: 17.6px;
     -fx-text-fill: #e0e0e0;
 }
 
 .section-title,
 .shop-title {
-    -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-text-fill: #f1c40f;
+}
+
+.section-title {
+    -fx-font-size: 16.5px;
+}
+
+.shop-title {
+    -fx-font-size: 15px;
 }
 
 .shop-panel {
@@ -212,10 +231,14 @@
     -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.75), 18, 0.25, 0, 6);
 }
 
-.shop-message,
-.empty-jokers {
+.shop-message {
     -fx-text-fill: #ecf0f1;
     -fx-font-size: 12px;
+}
+
+.empty-jokers {
+    -fx-text-fill: #ecf0f1;
+    -fx-font-size: 13.2px;
 }
 
 .shop-offer {
@@ -252,11 +275,11 @@
 }
 
 .btn-secondary {
-    -fx-font-size: 15px;
+    -fx-font-size: 16.5px;
     -fx-font-weight: bold;
     -fx-background-color: #334155;
     -fx-text-fill: white;
-    -fx-padding: 10px 24px;
+    -fx-padding: 10px 26.4px;
     -fx-background-radius: 6px;
     -fx-cursor: hand;
 }
@@ -290,6 +313,74 @@
 .occurrence-description {
     -fx-text-fill: #cbd5e1;
     -fx-font-size: 14px;
+}
+
+.round-summary-backdrop {
+    -fx-background-color: rgba(15, 23, 42, 0.88);
+    -fx-padding: 12px;
+}
+
+.round-summary-dialog {
+    -fx-background-color: #0f172a;
+    -fx-border-color: #ffd700;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.8), 16, 0.3, 0, 5);
+}
+
+.round-summary-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffd700;
+}
+
+.round-summary-message {
+    -fx-font-size: 16.8px;
+    -fx-text-fill: #cbd5e1;
+    -fx-text-alignment: center;
+}
+
+.round-summary-close {
+    -fx-font-size: 14.4px;
+    -fx-font-weight: bold;
+    -fx-padding: 3.6px 9.6px;
+    -fx-background-color: #334155;
+    -fx-text-fill: white;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.round-summary-close:hover {
+    -fx-background-color: #475569;
+}
+
+.round-summary-detail {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #facc15;
+}
+
+.shop-start-round-button {
+    -fx-font-size: 18.75px;
+    -fx-font-weight: bold;
+    -fx-padding: 12.5px 30px;
+    -fx-background-color: linear-gradient(to bottom, #facc15, #ca8a04);
+    -fx-text-fill: #172554;
+    -fx-background-radius: 9px;
+    -fx-border-color: #fde68a;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 9px;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.55), 8, 0, 0, 3);
+}
+
+.shop-start-round-button:hover {
+    -fx-background-color: linear-gradient(to bottom, #fde047, #eab308);
+}
+
+.shop-start-round-button:pressed {
+    -fx-background-color: linear-gradient(to bottom, #eab308, #a16207);
 }
 
 .occurrence-card {
@@ -486,8 +577,12 @@
     -fx-padding: 2px 4px;
 }
 
+.owned-equipment-name {
+    -fx-font-size: 13.2px;
+}
+
 .btn-sell {
-    -fx-font-size: 14px;
+    -fx-font-size: 15.4px;
     -fx-font-weight: bold;
     -fx-padding: 9px 18px;
     -fx-background-color: #c0392b;
@@ -503,7 +598,7 @@
 }
 
 .btn-use {
-    -fx-font-size: 14px;
+    -fx-font-size: 15.4px;
     -fx-font-weight: bold;
     -fx-padding: 9px 18px;
     -fx-background-color: #1d4ed8;
@@ -514,7 +609,7 @@
 
 .btn-unequip {
     -fx-text-alignment:right;
-    -fx-font-size: 10px;
+    -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-padding: 4px 6px;
     -fx-background-color: #1d4ed8;

@@ -119,9 +119,7 @@ public class MonologueTrial extends Occurrence {
     }
 
     @Override
-    /**
-     * Performs the execute operation.
-     */
+    // Executes this occurrence.
     public void execute(GameState state) {
         System.out.println("\n=== [PRE-ROUND OCCURRENCE: THE MONOLOGUE TRIAL] ===");
         System.out.println("PHASE 1: \"" + PHASE_1_TEXT + "\"");
@@ -386,9 +384,7 @@ public class MonologueTrial extends Occurrence {
     }
 
     @Override
-    /**
-     * Performs the o\1 \2ass operation.
-     */
+    // Applies this occurrence's success effect.
     public void onPass(GameState state) {
         state.addCash(10);
         Joker reward = state.getRandomShopJoker();
@@ -398,9 +394,7 @@ public class MonologueTrial extends Occurrence {
     }
 
     @Override
-    /**
-     * Performs the o\1 \2ail operation.
-     */
+    // Applies this occurrence's failure effect.
     public void onFail(GameState state) {
         state.deductBaseChips(10);
         System.out.println("[RESULT] Monologue Trial Scam! Deducted 10 Base Chips.");

@@ -39,30 +39,22 @@ public enum Rank {
         this.assetName = assetName;
     }
 
-    /**
-     * Performs the ge\1 \2ispla\1 \2ame operation.
-     */
+    // Returns the display name.
     public String getDisplayName() {
         return displayName;
     }
 
-    /**
-     * Performs the ge\1 \2alue operation.
-     */
+    // Returns the value.
     public int getValue() {
         return value;
     }
 
-    /**
-     * Performs the ge\1 \2as\1 \2hips operation.
-     */
+    // Returns the base chips.
     public int getBaseChips() {
         return baseChips;
     }
 
-    /**
-     * Performs the ge\1 \2sse\1 \2ame operation.
-     */
+    // Returns the asset name.
     public String getAssetName() {
         return assetName;
     }

@@ -165,36 +165,22 @@ public abstract class TarotCards {
         return List.copyOf(offers);
     }
 
-    /**
-     * Performs the ge\1 \2ame operation.
-     */
+    // Returns the name.
     public String getName() { return name; }
-    /**
-     * Performs the ge\1 \2escription operation.
-     */
+    // Returns the description.
     public String getDescription() { return description; }
-    /**
-     * Performs the ge\1 \2sse\1 \2ath operation.
-     */
+    // Returns the asset path.
     public String getAssetPath() { return assetPath; }
-    /**
-     * Performs the ge\1 \2ho\1 \2ost operation.
-     */
+    // Returns the shop cost.
     public int getShopCost() { return shopCost; }
-    /**
-     * Performs the ge\1 \2el\1 \2alue operation.
-     */
+    // Returns the sell value.
     public int getSellValue() { return sellValue; }
     /**
      * Returns the maximum number of hand cards this Tarot can target.
      */
     public int getMaxTargetCards() { return maxTargetCards; }
-    /**
-     * Performs the ge\1 \2as\1 \2ho\1 \2ost operation.
-     */
+    // Returns the base shop cost.
     protected final int getBaseShopCost() { return baseShopCost; }
-    /**
-     * Performs the ge\1 \2as\1 \2el\1 \2alue operation.
-     */
+    // Returns the base sell value.
     protected final int getBaseSellValue() { return baseSellValue; }
 }

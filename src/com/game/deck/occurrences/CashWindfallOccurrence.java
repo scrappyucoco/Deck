@@ -18,25 +18,19 @@ import java.util.concurrent.ThreadLocalRandom;
  * Represents the cash windfall occurrence in the game's model, engine, equipment, occurrence, or view layer.
  */
 public class CashWindfallOccurrence extends Occurrence {
-    /**
-     * Performs the cas\1 \2indfal\1 \2ccurrence operation.
-     */
+    // Creates a cash windfall occurrence.
     public CashWindfallOccurrence() {
         super("Cash Windfall", "Receive a random immediate reward of $5-$15.");
     }
 
     @Override
-    /**
-     * Performs the i\1 \2nteractive operation.
-     */
+    // Returns whether this occurrence requires player interaction.
     public boolean isInteractive() {
         return true;
     }
 
     @Override
-    /**
-     * Performs the execute operation.
-     */
+    // Executes this occurrence.
     public void execute(GameState state) {
         int reward = ThreadLocalRandom.current().nextInt(5, 16);
         state.addCash(reward);
@@ -44,9 +38,7 @@ public class CashWindfallOccurrence extends Occurrence {
     }
 
     @Override
-    /**
-     * Performs the creat\1 \2iew operation.
-     */
+    // Creates the occurrence view.
     public Node createView(GameState state, Runnable onComplete) {
         int reward = ThreadLocalRandom.current().nextInt(5, 16);
         state.addCash(reward);

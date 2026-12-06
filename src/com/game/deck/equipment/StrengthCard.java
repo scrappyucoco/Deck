@@ -15,9 +15,7 @@ import java.util.List;
  */
 public class StrengthCard extends TarotCards{
     private final int MAX_NUMBER_CARDS = 2;
-    /**
-     * Performs the star operation.
-     */
+    // Creates a Strength Tarot card.
     public StrengthCard(){
         super("Strength", "Increase the rank of 2 Cards", "star_placeholder", 4, 3);
     }

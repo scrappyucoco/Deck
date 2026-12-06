@@ -19,16 +19,12 @@ public class Card implements Comparable<Card> {
     private Enchantment enchantment;
     private boolean isDebuffed;
 
-    /**
-     * Performs the card operation.
-     */
+    // Creates a playing card.
     public Card(Rank rank, Suit suit) {
         this(rank, suit, Enchantment.NONE);
     }
 
-    /**
-     * Performs the card operation.
-     */
+    // Creates a playing card.
     public Card(Rank rank, Suit suit, Enchantment enchantment) {
         this.rank = Objects.requireNonNull(rank, "rank");
         this.suit = Objects.requireNonNull(suit, "suit");
@@ -36,9 +32,7 @@ public class Card implements Comparable<Card> {
         this.isDebuffed = false;
     }
 
-    /**
-     * Performs the ge\1 \2hi\1 \2alue operation.
-     */
+    // Returns this card's chip value.
     public int getChipValue() {
         // Debuffs suppress scoring; Stone replaces the normal rank chip value.
         if (isDebuffed) return 0;
@@ -46,56 +40,36 @@ public class Card implements Comparable<Card> {
         return rank.getBaseChips();
     }
 
-    /**
-     * Performs the ge\1 \2sse\1 \2ath operation.
-     */
+    // Returns the asset path.
     public String getAssetPath() {
         return "assets/cards/" + suit.getAssetName() + "_" + rank.getAssetName() + ".png";
     }
 
-    /**
-     * Performs the ge\1 \2ank operation.
-     */
+    // Returns the rank.
     public Rank getRank() { return rank; }
-    /**
-     * Performs the ge\1 \2uit operation.
-     */
+    // Returns the suit.
     public Suit getSuit() { return suit; }
-    /**
-     * Performs the ge\1 \2nchantment operation.
-     */
+    // Returns the enchantment.
     public Enchantment getEnchantment() { return enchantment; }
-    /**
-     * Performs the se\1 \2nchantment operation.
-     */
+    // Sets the enchantment.
     public void setEnchantment(Enchantment enchantment) {
         this.enchantment = Objects.requireNonNull(enchantment, "enchantment");
     }
-    /**
-     * Performs the se\1 \2uit operation.
-     */
+    // Sets the suit.
     public void setSuit(Suit suit){
         this.suit = Objects.requireNonNull(suit, "suit");
     }
-    /**
-     * Performs the se\1 \2ank operation.
-     */
+    // Sets the rank.
     public void setRank(Rank rank){
         this.rank = Objects.requireNonNull(rank, "rank");
     }
-    /**
-     * Performs the i\1 \2ebuffed operation.
-     */
+    // Returns whether this card is debuffed.
     public boolean isDebuffed() { return isDebuffed; }
-    /**
-     * Performs the se\1 \2ebuffed operation.
-     */
+    // Sets whether this card is debuffed.
     public void setDebuffed(boolean debuffed) { isDebuffed = debuffed; }
 
     @Override
-    /**
-     * Performs the compar\1 \2o operation.
-     */
+    // Compares this card with another card.
     public int compareTo(Card other) {
         // Sort high-to-low by rank, then use enum order for a stable suit order.
         Objects.requireNonNull(other, "other");
@@ -104,9 +78,7 @@ public class Card implements Comparable<Card> {
     }
 
     @Override
-    /**
-     * Performs the t\1 \2tring operation.
-     */
+    // Returns a string representation of this card.
     public String toString() {
         String enhancement = enchantment != Enchantment.NONE ? " [" + enchantment.name() + "]" : "";
         return rank.getDisplayName() + " of " + suit.getDisplayName() + enhancement;

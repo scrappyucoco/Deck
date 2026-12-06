@@ -13,17 +13,13 @@ import com.game.deck.model.GameState;
  * contract and can be registered by a future event/occurrence controller.
  */
 public class RandomEvent extends Occurrence {
-    /**
-     * Performs the rando\1 \2vent operation.
-     */
+    // Creates a random event.
     public RandomEvent() {
         super("Chance Encounter", "A mysterious event alters your upcoming round.");
     }
 
     @Override
-    /**
-     * Performs the execute operation.
-     */
+    // Executes this occurrence.
     public void execute(GameState state) {
         // --- EVENT RESOLUTION ---
         double roll = Math.random();

@@ -32,6 +32,7 @@ import javafx.scene.input.TransferMode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -55,8 +56,10 @@ public class GameView extends BorderPane {
     private final Map<Item, Button> itemBuyButtons = new LinkedHashMap<>();
     private final StackPane itemSellButtonsContainer = new StackPane();
     private boolean firstRoundStarted;
-    private boolean shopOpen = true;
+    private boolean shopOpen;
     private StackPane centerLayer;
+    private VBox playArea;
+    private RoundSummaryView activeRoundSummary;
 
     private final Label scoreLabel = createHeaderLabel("");
     private final Label targetLabel = createHeaderLabel("");
@@ -84,9 +87,7 @@ public class GameView extends BorderPane {
     private final Button sortRankButton = new Button("Sort Rank");
     private final Button sortSuitButton = new Button("Sort Suit");
 
-    /**
-     * Performs the game view operation.
-     */
+    // Creates the game view.
     public GameView(GameState gameState) {
         // --- VIEW INITIALIZATION ---
         this.gameState = Objects.requireNonNull(gameState, "gameState");
@@ -99,6 +100,10 @@ public class GameView extends BorderPane {
         buildBottomArea();
         this.gameState.addStateChangeListener(this::handleModelStateChanged);
         refreshUI();
+        showRoundSummary(
+                "READY FOR ANTE 1",
+                shopPreparationMessage(),
+                "Starting cash: $" + gameState.getCash());
     }
 
     private void handleModelStateChanged() {
@@ -125,7 +130,7 @@ public class GameView extends BorderPane {
 
         Label cashCaption = new Label("Economy");
         cashCaption.getStyleClass().add("scoreboard-caption");
-        HBox cashRow = new HBox(40, cashLabel, shopButton);
+        HBox cashRow = new HBox(44, cashLabel, shopButton);
         cashRow.setAlignment(Pos.CENTER_LEFT);
         VBox cashBox = new VBox(cashCaption, cashRow);
         cashBox.getStyleClass().addAll("scoreboard-card", "cash-card");
@@ -142,10 +147,8 @@ public class GameView extends BorderPane {
         handTypeLabel.getStyleClass().add("hand-type-label");
         handScorePreviewLabel.getStyleClass().add("hand-score-label");
 
-        startRoundButton.getStyleClass().add("btn-primary");
-        startRoundButton.setOnAction(event -> startRound());
         VBox scoreboard = new VBox(15, anteBox, targetBox, currentBox, previewCard,
-                resourceBox, cashBox, startRoundButton);
+                resourceBox, cashBox);
         scoreboard.setAlignment(Pos.TOP_CENTER);
         scoreboard.getStyleClass().add("scoreboard-panel");
         setLeft(scoreboard);
@@ -156,8 +159,8 @@ public class GameView extends BorderPane {
         title.getStyleClass().add("scoreboard-caption");
         Image iconImage = loadScoreIcon(iconPath);
         ImageView icon = new ImageView(iconImage);
-        icon.setFitWidth(24);
-        icon.setFitHeight(24);
+        icon.setFitWidth(26.4);
+        icon.setFitHeight(26.4);
         value.getStyleClass().add(valueClass);
         HBox row = new HBox(8, icon, value);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -188,35 +191,37 @@ public class GameView extends BorderPane {
         Label jokerTitle = new Label("Jokers");
         jokerTitle.getStyleClass().add("section-title");
         ownedJokersContainer.setAlignment(Pos.CENTER);
-        configureEquipmentSlot(ownedJokersContainer, 3);
+        configureEquipmentSlot(ownedJokersContainer, 3,
+                JokerNode.CARD_WIDTH, JokerNode.CARD_HEIGHT);
 
         Label tarotTitle = new Label("Tarots");
         tarotTitle.getStyleClass().add("section-title");
         ownedTarotCardsContainer.setAlignment(Pos.CENTER);
-        configureEquipmentSlot(ownedTarotCardsContainer, 2);
+        configureEquipmentSlot(ownedTarotCardsContainer, 2,
+                TarotNode.CARD_WIDTH, TarotNode.CARD_HEIGHT);
 
         Label itemTitle = new Label("Items");
         itemTitle.getStyleClass().add("section-title");
         itemTitle.setMaxWidth(Double.MAX_VALUE);
         itemTitle.setAlignment(Pos.CENTER);
         ownedItemsContainer.setAlignment(Pos.CENTER);
-        ownedItemsContainer.setMaxWidth(Double.MAX_VALUE);
-        configureEquipmentSlot(ownedItemsContainer, 2, 3);
+        configureEquipmentSlot(ownedItemsContainer, 3, 3);
 
         VBox itemSection = new VBox(8, itemTitle, ownedItemsContainer, itemSellButtonsContainer);
-        VBox.setMargin(itemSection, new Insets(250, 0, 0, 0));
+        itemSection.setAlignment(Pos.TOP_CENTER);
+        VBox.setMargin(itemSection, new Insets(350, 0, 0, 0));
         itemSection.setMaxWidth(Double.MAX_VALUE);
         VBox inventoryPanel = new VBox(10, itemSection);
-        inventoryPanel.setPadding(new Insets(12));
+        inventoryPanel.setPadding(new Insets(12, 0, 12, 3));
         inventoryPanel.setMinWidth(0);
         inventoryPanel.setMaxWidth(Double.MAX_VALUE);
-        inventoryPanel.setPrefWidth(224);
+        inventoryPanel.setPrefWidth(204);
         ScrollPane inventoryScrollPane = new ScrollPane(inventoryPanel);
         inventoryScrollPane.setFitToWidth(true);
         inventoryScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        inventoryScrollPane.setMinWidth(210);
-        inventoryScrollPane.setPrefWidth(224);
-        inventoryScrollPane.setMaxWidth(224);
+        inventoryScrollPane.setMinWidth(192);
+        inventoryScrollPane.setPrefWidth(204);
+        inventoryScrollPane.setMaxWidth(204);
         inventoryScrollPane.getStyleClass().add("inventory-scroll-pane");
         setRight(inventoryScrollPane);
 
@@ -234,8 +239,9 @@ public class GameView extends BorderPane {
         shopPanel.getStyleClass().add("shop-panel");
         buildShopPanel();
 
-        VBox playArea = new VBox(30, equipmentRow, handContainer);
+        playArea = new VBox(30, equipmentRow, handContainer);
         playArea.setAlignment(Pos.CENTER);
+        playArea.setTranslateY(-(JokerNode.CARD_HEIGHT - CardNode.CARD_HEIGHT) / 2);
         centerLayer = new StackPane(playArea, shopPanel);
         centerLayer.setAlignment(Pos.CENTER);
         shopPanel.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
@@ -255,22 +261,25 @@ public class GameView extends BorderPane {
         slot.getStyleClass().add("equipment-slot");
     }
 
-    private void configureEquipmentSlot(HBox slot, int capacity) {
-        double width = capacity * CardNode.CARD_WIDTH + (capacity - 1) * 12;
-        slot.setMinSize(width, CardNode.CARD_HEIGHT);
-        slot.setPrefSize(width, CardNode.CARD_HEIGHT);
-        slot.setMaxSize(width, CardNode.CARD_HEIGHT);
+    private void configureEquipmentSlot(HBox slot, int capacity,
+            double cardWidth, double cardHeight) {
+        double width = capacity * cardWidth + (capacity - 1) * 12 + 12;
+        double height = cardHeight + 12;
+        slot.setMinSize(width, height);
+        slot.setPrefSize(width, height);
+        slot.setMaxSize(width, height);
         slot.setSpacing(12);
         slot.setAlignment(Pos.CENTER);
         slot.getStyleClass().add("equipment-slot");
     }
 
     private void configureEquipmentSlot(FlowPane slot, int hCapacity, int vCapacity) {
-        double width = hCapacity * ItemNode.ITEM_SIZE + (hCapacity - 1) * 10 + 25;
-        double height = vCapacity * ItemNode.ITEM_SIZE + (vCapacity - 1) * 15 + 25;
-        slot.setMinSize(0, height);
+        double width = hCapacity * ItemNode.ITEM_SIZE + (hCapacity - 1) * 10 + 24;
+        double height = vCapacity * ItemNode.ITEM_SIZE + (vCapacity - 1) * 15 + 24;
+        slot.setPadding(new Insets(12));
+        slot.setMinSize(width, height);
         slot.setPrefSize(width, height);
-        slot.setMaxSize(Double.MAX_VALUE, height);
+        slot.setMaxSize(width, height);
         slot.setAlignment(Pos.CENTER);
         slot.getStyleClass().add("equipment-slot");
     }
@@ -292,7 +301,15 @@ public class GameView extends BorderPane {
                 tarotTitle, tarotShopMessageLabel, tarotShopOfferContainer);
 
         VBox rightSide = new VBox(4);
-        rightSide.getChildren().addAll(itemTitle, itemShopMessageLabel, itemShopOfferContainer);
+        rightSide.setMaxHeight(Double.MAX_VALUE);
+        StackPane startRoundSlot = new StackPane(startRoundButton);
+        startRoundSlot.setAlignment(Pos.BOTTOM_CENTER);
+        StackPane.setMargin(startRoundButton, new Insets(0, 0, 12, 0));
+        VBox.setVgrow(startRoundSlot, Priority.ALWAYS);
+        startRoundButton.getStyleClass().add("shop-start-round-button");
+        startRoundButton.setOnAction(event -> startRound());
+        rightSide.getChildren().addAll(
+                itemTitle, itemShopMessageLabel, itemShopOfferContainer, startRoundSlot);
 
         shopOfferContainer.setAlignment(Pos.CENTER);
         tarotShopOfferContainer.setAlignment(Pos.CENTER);
@@ -366,7 +383,19 @@ public class GameView extends BorderPane {
             System.out.println("[UI] Score applied: +" + score + " | total=" + gameState.getCurrentScore());
 
             if (gameState.isRoundWon() || gameState.isGameOver()) {
+                boolean roundWon = gameState.isRoundWon();
+                int ante = gameState.getAnte();
+                long scoreTotal = gameState.getCurrentScore();
+                long targetScore = gameState.getTargetScore();
+                int cashBeforeEnd = gameState.getCash();
                 gameState.endRound();
+                int cashEarned = gameState.getCash() - cashBeforeEnd;
+                showRoundSummary(
+                        "ANTE " + ante + (roundWon ? " CLEARED" : " ENDED"),
+                        shopPreparationMessage(),
+                        "Score: " + scoreTotal + " / " + targetScore,
+                        "Cash earned: +$" + cashEarned,
+                        "Cash balance: $" + gameState.getCash());
                 // [HOOK: ADD CUSTOM OCCURRENCES/EVENTS]
                 // Invoke new Occurrence implementations here after endRound().
             }
@@ -419,9 +448,7 @@ public class GameView extends BorderPane {
                 result.cardChips, result.totalChips, result.mult, result.finalScore);
     }
 
-    /**
-     * Performs the refresh UI operation.
-     */
+    // Refreshes the game interface.
     public void refreshUI() {
         // --- VIEW STATE SYNCHRONIZATION ---
         anteLabel.setText("Ante: " + gameState.getAnte());
@@ -565,6 +592,7 @@ public class GameView extends BorderPane {
             return;
         }
 
+        closeAllOverlays();
         // Initialize the round model before resolving the occurrence. Pre-round
         // rewards such as extra discards or cash then apply to the live round
         // instead of being overwritten by startRound()'s resource reset.
@@ -607,9 +635,46 @@ public class GameView extends BorderPane {
             System.out.println("[UI] Shop rejected: shop is only available before or after a round.");
             return;
         }
+        if (activeRoundSummary != null) {
+            closeRoundSummaryAndOpenShop();
+            return;
+        }
         shopOpen = !shopOpen;
         System.out.println("[UI] Shop toggled: open=" + shopOpen);
         updateShop();
+        updateRoundState();
+    }
+
+    private void showRoundSummary(String title, String message, String... details) {
+        shopOpen = false;
+        updateShop();
+        RoundSummaryView summary = new RoundSummaryView(
+                title, message, this::closeRoundSummaryAndOpenShop, details);
+        activeRoundSummary = summary;
+        centerLayer.getChildren().add(summary);
+        summary.toFront();
+        updateRoundState();
+    }
+
+    private String shopPreparationMessage() {
+        return "Visit the Shop to prepare for "
+                + (firstRoundStarted ? "the next round." : "your first round.");
+    }
+
+    private void closeRoundSummaryAndOpenShop() {
+        if (activeRoundSummary != null) {
+            centerLayer.getChildren().remove(activeRoundSummary);
+            activeRoundSummary = null;
+        }
+        shopOpen = gameState.isShopAccessible();
+        updateShop();
+        updateRoundState();
+    }
+
+    private void closeAllOverlays() {
+        centerLayer.getChildren().removeIf(node -> node != playArea && node != shopPanel);
+        activeRoundSummary = null;
+        gamePopup.closeAll();
     }
 
     private void updateShop() {
@@ -803,15 +868,16 @@ public class GameView extends BorderPane {
         playButton.setDisable(!active || gameState.getHandsRemaining() <= 0);
         discardButton.setDisable(!active || gameState.getDiscardsRemaining() <= 0);
         startRoundButton.setDisable(active);
-        startRoundButton.setText(firstRoundStarted ? "Start Next Round" : "Start Round");
 
         if (!active) {
             if (gameState.isRoundWon()) {
-                handTypeLabel.setText("ROUND CLEARED - SHOP OPEN");
+                handTypeLabel.setText(shopOpen
+                        ? "ROUND CLEARED - SHOP OPEN"
+                        : "ROUND CLEARED");
             } else if (firstRoundStarted) {
-                handTypeLabel.setText("ROUND OVER - SHOP OPEN");
+                handTypeLabel.setText(shopOpen ? "ROUND OVER - SHOP OPEN" : "ROUND OVER");
             } else {
-                handTypeLabel.setText("SHOP OPEN BEFORE ROUND");
+                handTypeLabel.setText(shopOpen ? "SHOP OPEN BEFORE ROUND" : "READY FOR ANTE 1");
             }
         }
     }

@@ -71,9 +71,7 @@ public class Deck {
                 + " cards loaded, " + clearedDebuffs + " transient debuff(s) cleared.");
     }
 
-    /**
-     * Performs the shuffle operation.
-     */
+    // Shuffles the deck.
     public void shuffle() {
         Collections.shuffle(cards);
     }
@@ -180,13 +178,9 @@ public class Deck {
         return true;
     }
 
-    /**
-     * Performs the remainin\1 \2ards operation.
-     */
+    // Returns the number of cards remaining in the deck.
     public int remainingCards() { return cards.size(); }
-    /**
-     * Performs the discarde\1 \2ard\1 \2ount operation.
-     */
+    // Returns the number of discarded cards.
     public int discardedCardsCount() { return discardPile.size(); }
     /**
      * Returns an unmodifiable view of the active draw pile.

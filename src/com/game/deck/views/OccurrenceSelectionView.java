@@ -25,9 +25,7 @@ public final class OccurrenceSelectionView extends StackPane {
     private final Runnable onComplete;
     private final VBox content = new VBox(16);
 
-    /**
-     * Performs the occurrenc\1 \2electio\1 \2iew operation.
-     */
+    // Creates the pre-round occurrence selection view.
     public OccurrenceSelectionView(GameState gameState, Runnable onComplete) {
         this.gameState = gameState;
         this.onComplete = onComplete;

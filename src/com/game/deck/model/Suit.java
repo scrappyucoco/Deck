@@ -28,30 +28,22 @@ public enum Suit {
         this.red = red;
     }
 
-    /**
-     * Performs the ge\1 \2ispla\1 \2ame operation.
-     */
+    // Returns the display name.
     public String getDisplayName() {
         return displayName;
     }
 
-    /**
-     * Performs the ge\1 \2ymbol operation.
-     */
+    // Returns the symbol.
     public String getSymbol() {
         return symbol;
     }
 
-    /**
-     * Performs the ge\1 \2sse\1 \2ame operation.
-     */
+    // Returns the asset name.
     public String getAssetName() {
         return assetName;
     }
 
-    /**
-     * Performs the i\1 \2ed operation.
-     */
+    // Returns whether this suit is red.
     public boolean isRed() {
         return red;
     }

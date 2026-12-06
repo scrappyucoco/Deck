@@ -1,10 +1,5 @@
 package com.game.deck.equipment;
 
-/**
- * Contains the Item source type for the Deck game.
- * This source file participates in the modular Deck application.
- */
-
 import com.game.deck.engine.ScoringContext;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -12,17 +7,12 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.Supplier;
 
-/*
- * Item is the equipment extension base for Joker socket effects.
- * Joker owns and triggers Items; concrete Items mutate ScoringContext through
- * onJokerTrigger(), keeping equipment behavior separate from model entities.
- */
 public abstract class Item {
     private static final List<Supplier<? extends Item>> AVAILABLE_ITEM_FACTORIES = List.of(
         EgoRelic::new,
         PolishedGem::new,
         ShatteredTablet::new
-            // Register concrete items here, for example: MyItem::new
+        // Register items here the same as any module, for example: MyItem::new
     );
     private static final Random SHOP_RANDOM = new Random();
     
@@ -38,9 +28,7 @@ public abstract class Item {
         this(name, description, rarity, consumable, assetName, 3, 2);
     }
 
-    /**
-     * Performs the item operation.
-     */
+    // Creates an item.
     public Item(String name, String description, ItemRarity rarity, boolean consumable, String assetName, int shopCost, int sellValue) {
         this.name = name;
         this.description = description;
@@ -51,51 +39,31 @@ public abstract class Item {
         this.sellValue = sellValue;
     }
 
-    // --- ITEM EXTENSION CONTRACT ---
+    // [ITEM EXTENSION CONTRACT]
     // Socket a concrete Item with joker.socketItem(new MyItem()); implement
     // onJokerTrigger(ScoringContext) to define its effect.
-    /**
-     * Performs the o\1 \2oke\1 \2rigger operation.
-     */
+    // Applies this item's Joker-trigger effect.
     public abstract void onJokerTrigger(ScoringContext ctx);
-    /**
-     * Performs the ge\1 \2rigge\1 \2ultiplier operation.
-     */
+    // Returns the trigger multiplier.
     public int getTriggerMultiplier() { return 1; }
 
-    /**
-     * Performs the ge\1 \2ame operation.
-     */
+    // Returns the name.
     public String getName() { return name; }
-    /**
-     * Performs the ge\1 \2escription operation.
-     */
+    // Returns the description.
     public String getDescription() { return description; }
-    /**
-     * Performs the ge\1 \2arity operation.
-     */
+    // Returns the rarity.
     public ItemRarity getRarity() { return rarity; }
-    /**
-     * Performs the i\1 \2onsumable operation.
-     */
+    // Returns whether this item is consumable.
     public boolean isConsumable() { return consumable; }
-    /**
-     * Performs the ge\1 \2sse\1 \2ath operation.
-     */
+    // Returns the asset path.
     public String getAssetPath() { return assetPath; }
-    /**
-     * Returns this Item's individual purchase price.
-     */
+     // Returns this Item's individual purchase price.
     public int getShopCost() { return shopCost;}
-    /**
-     * Returns this Item's individual resale value.
-     */
+    // Returns this Item's individual resale value.
     public int getSellValue() { return sellValue;}
     
-    /**
-     * Creates up to maxOffers distinct shop instances from the registered pool.
-     * Shuffling the complete pool gives every registered factory equal odds.
-     */
+    // Creates up to maxOffers distinct shop instances from the registered pool.
+    // Shuffling the complete pool gives every registered factory equal odds.
     public static List<Item> createShopOffers(int maxOffers) {
         if (AVAILABLE_ITEM_FACTORIES.isEmpty()) {
             throw new IllegalStateException("The Item shop pool cannot be empty.");

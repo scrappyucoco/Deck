@@ -13,9 +13,7 @@ import com.game.deck.engine.ScoringContext;
  * constructor metadata, and implement applyBaseEffect(ScoringContext).
  */
 public class RationalistJoker extends Joker {
-    /**
-     * Performs the rationalis\1 \2oker operation.
-     */
+    // Creates a Rationalist Joker.
     public RationalistJoker() {
         // [CONFIG: TWEAK SCORE VALUES HERE]
         // (name, description, assetName, shopCost, sellValue).
@@ -24,9 +22,7 @@ public class RationalistJoker extends Joker {
 
     //[JOKER ABILITIES HERE]
     @Override
-    /**
-     * Performs the appl\1 \2as\1 \2ffect operation.
-     */
+    // Applies this Joker's base scoring effect.
     protected void applyBaseEffect(ScoringContext ctx) {
         // [CONFIG: TWEAK SCORE VALUES HERE]
         // Change 4.0 to tune this Joker's additive multiplier effect.
